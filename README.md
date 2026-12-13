@@ -406,7 +406,8 @@ let (mu_back, cov_back) = sample_statistics::<6>(&points).unwrap();
 // Merwe scaled unscented transform with a tunable spread (alpha, beta,
 // kappa). Propagate `sp.points` through a map, then reconstruct the
 // transformed moments with weighted_sample_statistics; for an affine map
-// this recovers (mu, cov) exactly.
+// this recovers them up to rounding, which a small alpha amplifies (see
+// SigmaPointScaling::merwe).
 let sp = sigma_points_scaled::<6>(&mu, &cov, &SigmaPointScaling::merwe()).unwrap();
 let (mu_ut, cov_ut) =
     weighted_sample_statistics::<6>(&sp.points, &sp.weights_mean, &sp.weights_cov).unwrap();
