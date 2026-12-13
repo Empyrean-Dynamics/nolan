@@ -216,6 +216,9 @@ impl<const N: usize, const H: usize> Sub for Jet2<N, H> {
 impl<const N: usize, const H: usize> Mul for Jet2<N, H> {
     type Output = Self;
 
+    // Without the hint a build with several codegen units leaves this a call,
+    // and the row slices then cost more than they save.
+    #[inline]
     fn mul(self, rhs: Self) -> Self {
         let mut result = Jet2 {
             value: self.value * rhs.value,
@@ -225,13 +228,22 @@ impl<const N: usize, const H: usize> Mul for Jet2<N, H> {
         for i in 0..N {
             result.grad[i] = self.value * rhs.grad[i] + rhs.value * self.grad[i];
         }
+        // Row by row over the packed lower triangle: each row is contiguous, so
+        // the inner loop needs no index arithmetic or bounds checks and can be
+        // vectorized. The operations and their order are the formula's, so the
+        // result is the same to the last bit.
         for i in 0..N {
-            for j in 0..=i {
-                let idx = hess_idx(i, j);
-                result.hess[idx] = self.value * rhs.hess[idx]
-                    + rhs.value * self.hess[idx]
-                    + self.grad[i] * rhs.grad[j]
-                    + self.grad[j] * rhs.grad[i];
+            let start = hess_idx(i, 0);
+            let row = start..start + i + 1;
+            let (out, lhs_hess) = (&mut result.hess[row.clone()], &self.hess[row.clone()]);
+            let rhs_hess = &rhs.hess[row];
+            let (lhs_grad, rhs_grad) = (&self.grad[..i + 1], &rhs.grad[..i + 1]);
+            let (lhs_i, rhs_i) = (self.grad[i], rhs.grad[i]);
+            for j in 0..i + 1 {
+                out[j] = self.value * rhs_hess[j]
+                    + rhs.value * lhs_hess[j]
+                    + lhs_i * rhs_grad[j]
+                    + lhs_grad[j] * rhs_i;
             }
         }
         result
