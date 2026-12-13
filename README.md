@@ -40,7 +40,7 @@ The repo and internal codename stay `nolan`.
 
 ```toml
 [dependencies]
-hyperjet = "1.15.0"
+hyperjet = "1.16.0"
 ```
 ```rust
 use hyperjet::jets::Jet1;
@@ -51,7 +51,7 @@ Internal Empyrean callers can alias the dep back to `nolan` so existing
 
 ```toml
 [dependencies]
-nolan = { package = "hyperjet", version = "1.15.0" }
+nolan = { package = "hyperjet", version = "1.16.0" }
 ```
 ```rust,ignore
 use nolan::jets::Jet1;
@@ -406,7 +406,8 @@ let (mu_back, cov_back) = sample_statistics::<6>(&points).unwrap();
 // Merwe scaled unscented transform with a tunable spread (alpha, beta,
 // kappa). Propagate `sp.points` through a map, then reconstruct the
 // transformed moments with weighted_sample_statistics; for an affine map
-// this recovers (mu, cov) exactly.
+// this recovers them up to rounding, which a small alpha amplifies (see
+// SigmaPointScaling::merwe).
 let sp = sigma_points_scaled::<6>(&mu, &cov, &SigmaPointScaling::merwe()).unwrap();
 let (mu_ut, cov_ut) =
     weighted_sample_statistics::<6>(&sp.points, &sp.weights_mean, &sp.weights_cov).unwrap();

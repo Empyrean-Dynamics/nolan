@@ -506,26 +506,28 @@ impl SigmaPointScaling {
     /// W0m = -9.999990e5   Wi = 8.333333e4   sum = 1.00000000029103830
     /// ```
     ///
-    /// [`weighted_sample_statistics`] forms
-    /// \\(\boldsymbol\mu = \sum_i W_i \boldsymbol\chi_i\\), adding
-    /// terms of size \\(10^6\lvert\chi\rvert\\) to reach an
-    /// \\(O(1)\\) answer, so six digits go. Measured over 2000 random
-    /// full covariances, as a fraction of the norm of the quantity
-    /// recovered and not element-wise:
+    /// Adding terms of size \\(10^6\lvert\chi\rvert\\) to reach an
+    /// \\(O(1)\\) answer loses digits. [`weighted_sample_statistics`]
+    /// recovers those its own sum would lose. It cannot recover what the
+    /// points have already lost: each is rounded when it is formed and again
+    /// by the map it goes through, and the weights amplify that. The largest
+    /// error of the mean over 2000 random means and full covariances,
+    /// \\(N = 6\\), where the map scales every component by 3/7:
     ///
-    /// | scaling | mean | covariance |
-    /// |---|---|---|
-    /// | \\(\alpha = 10^{-3}\\), \\(N = 6\\) | \\(2.8\times10^{-10}\\) | \\(1.1\times10^{-13}\\) |
-    /// | \\(\alpha = 10^{-3}\\), \\(N = 9\\) | \\(3.0\times10^{-10}\\) | \\(6.8\times10^{-14}\\) |
-    /// | \\(\alpha = 10^{-2}\\), \\(N = 6\\) | \\(3.9\times10^{-12}\\) | — |
-    /// | \\(\alpha = 1\\), \\(N = 6\\) | \\(3.0\times10^{-16}\\) | \\(4.2\times10^{-16}\\) |
+    /// | scaling | \\(\sigma / \lvert\mu\rvert\\) | no map | after the map | unit |
+    /// |---|---|---|---|---|
+    /// | \\(\alpha = 10^{-3}\\) | about 1 | \\(1.2\times10^{-11}\\) | \\(6.9\times10^{-11}\\) | \\(\lvert\mu\rvert\\) |
+    /// | \\(\alpha = 10^{-2}\\) | about 1 | \\(2.2\times10^{-13}\\) | \\(7.7\times10^{-13}\\) | \\(\lvert\mu\rvert\\) |
+    /// | \\(\alpha = 1\\) | about 1 | \\(2.0\times10^{-16}\\) | \\(3.5\times10^{-16}\\) | \\(\lvert\mu\rvert\\) |
+    /// | \\(\alpha = 10^{-3}\\) | about \\(10^{-8}\\) | 0 | \\(1.2\times10^{-3}\\) | \\(\sigma\\) |
+    /// | \\(\alpha = 10^{-2}\\) | about \\(10^{-8}\\) | 0 | \\(1.2\times10^{-5}\\) | \\(\sigma\\) |
     ///
-    /// This is textbook scaled-unscented behaviour rather than a defect
-    /// in the formulation, and every implementation of it carries the
-    /// same loss. It is written down here because a caller choosing
-    /// between this and \\(\alpha = 10^{-2}\\) is trading two orders of
-    /// linearization fidelity against two orders of arithmetic, and that
-    /// is not a trade anyone can make from the name of the constructor.
+    /// The last two rows are the ones to watch. When the covariance is small
+    /// beside the mean, as for a well-determined state far from the origin,
+    /// the points differ only in their last digits and this default can
+    /// misplace the mean by a visible fraction of \\(\sigma\\); a map that
+    /// rounds more than one multiplication does worse. A larger
+    /// \\(\alpha\\), or working with deviations from a reference, avoids it.
     pub fn merwe() -> Self {
         Self {
             alpha: 1e-3,
@@ -553,10 +555,10 @@ pub struct ScaledSigmaPoints<const N: usize> {
     pub points: Vec<[f64; N]>,
     /// Mean-reconstruction weights \\(W_i^m\\), which sum to 1 in exact
     /// arithmetic and, at the shipped [`SigmaPointScaling::merwe`]
-    /// default, to \\(1.000\,000\,000\,291\\) in doubles — ten digits,
+    /// default, to \\(1.000\,000\,000\,291\\) in doubles: ten digits,
     /// not sixteen, because the individual weights are near
-    /// \\(\pm 10^{5}\\) and cancel. See that constructor for what it
-    /// costs the reconstructed mean.
+    /// \\(\pm 10^{5}\\) and cancel. [`weighted_sample_statistics`]
+    /// allows for it.
     pub weights_mean: Vec<f64>,
     /// Covariance-reconstruction weights \\(W_i^c\\) (the center weight
     /// may be negative — this is expected for the scaled UT).
@@ -727,6 +729,13 @@ pub fn sample_statistics<const N: usize>(
 /// center weight typically is); the result is symmetric by construction
 /// but is not guaranteed positive-definite.
 ///
+/// When the mean weights sum to 1, to within the rounding of their own sum,
+/// the mean is corrected in a second pass over the points' deviations from
+/// it, which recovers the digits that large weights of opposite sign cancel.
+/// Other weights are used as they are, in one pass and not normalized: the
+/// first result is then the weighted sum \\(\sum_i W_i^m \chi_i\\), which is
+/// not a mean, and the second is not a covariance.
+///
 /// Returns `None` if `points` is empty or the weight slices' lengths do
 /// not match `points`.
 #[allow(clippy::needless_range_loop)]
@@ -744,6 +753,23 @@ pub fn weighted_sample_statistics<const N: usize>(
     for (p, &w) in points.iter().zip(weights_mean) {
         for i in 0..N {
             mean[i] += w * p[i];
+        }
+    }
+
+    // A second pass recovers the digits the first one loses. A scaled sigma
+    // set's weights are as large as -1e6 and cancel to 1, so the sum above is
+    // off by a rounding error of that size. When the weights sum to 1, the
+    // weighted sum of the deviations from any point m is exactly the mean
+    // minus m, and the deviations are small. The weights' own sum is known
+    // only to its rounding, so the test allows for that much.
+    let total: f64 = weights_mean.iter().sum();
+    let magnitude: f64 = weights_mean.iter().map(|w| w.abs()).sum();
+    if (total - 1.0).abs() <= points.len() as f64 * f64::EPSILON * magnitude {
+        let first = mean;
+        for (p, &w) in points.iter().zip(weights_mean) {
+            for i in 0..N {
+                mean[i] += w * (p[i] - first[i]);
+            }
         }
     }
 
@@ -771,6 +797,63 @@ mod tests {
     use crate::linalg::generic::mat_mul;
 
     // ── scaled (Merwe) sigma points ───────────────────────────────
+
+    /// Six-dimensional sets at the default scaling, whose weights sum to 1
+    /// only to ten digits. The points are symmetric about the true mean, so
+    /// it is known exactly.
+    fn mean_errors(alpha: f64) -> (f64, f64) {
+        let mean = [0.31, -0.72, 0.18, 0.95, -0.44, 0.63];
+        let mut cov = [[0.0; 6]; 6];
+        for i in 0..6 {
+            for j in 0..6 {
+                cov[i][j] = 0.3 / (1.0 + (i as f64 - j as f64).abs());
+            }
+            cov[i][i] += 1.0;
+        }
+        let scaling = SigmaPointScaling {
+            alpha,
+            ..SigmaPointScaling::merwe()
+        };
+        let sp = sigma_points_scaled(&mean, &cov, &scaling).expect("positive definite");
+        let (got, _) =
+            weighted_sample_statistics(&sp.points, &sp.weights_mean, &sp.weights_cov).unwrap();
+        let mut one_pass = [0.0; 6];
+        for (p, w) in sp.points.iter().zip(&sp.weights_mean) {
+            for i in 0..6 {
+                one_pass[i] += w * p[i];
+            }
+        }
+        let error = |m: &[f64; 6]| (0..6).map(|i| (m[i] - mean[i]).powi(2)).sum::<f64>().sqrt();
+        (error(&got), error(&one_pass))
+    }
+
+    /// Fails without the second pass, and fails if weights that sum to 1 only
+    /// to within their rounding are not recognized.
+    #[test]
+    fn scaled_mean_recovers_the_digits_its_weights_cancel() {
+        let (got, one_pass) = mean_errors(1e-3);
+        assert!(one_pass > 1e-11, "nothing to recover: {one_pass:e}");
+        assert!(got < 2e-12, "error of the mean: {got:e}");
+    }
+
+    /// With moderate weights there is nothing to recover and the second pass
+    /// must not add an error of its own.
+    #[test]
+    fn scaled_mean_is_not_worse_at_moderate_weights() {
+        let (got, _) = mean_errors(1.0);
+        assert!(got <= 4.0 * f64::EPSILON, "error of the mean: {got:e}");
+    }
+
+    /// Weights that do not sum to 1 give the one-pass weighted sum, bit for
+    /// bit.
+    #[test]
+    fn weights_that_do_not_sum_to_one_are_not_normalized() {
+        let points = [[0.1], [0.2], [0.7]];
+        let weights = [0.3, 0.3, 0.3];
+        let (mean, _) = weighted_sample_statistics(&points, &weights, &weights).unwrap();
+        let want = 0.0 + 0.3 * 0.1 + 0.3 * 0.2 + 0.3 * 0.7;
+        assert_eq!(mean[0].to_bits(), f64::to_bits(want));
+    }
 
     fn spd_3x3() -> [[f64; 3]; 3] {
         // A symmetric positive-definite covariance with cross terms.
