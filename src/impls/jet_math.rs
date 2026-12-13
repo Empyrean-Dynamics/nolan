@@ -141,11 +141,15 @@ impl<const N: usize> Jet1<N> {
     }
 
     pub fn log(self, base: f64) -> Self {
-        self.ln() * (1.0 / base.ln())
+        self.ln() / base.ln()
     }
 
     pub fn log10(self) -> Self {
-        self.log(10.0)
+        let mut result = self.ln() / std::f64::consts::LN_10;
+        // `f64::log10` is more accurate than a quotient of natural logs, and
+        // the value must be the one a plain `f64` evaluation gives.
+        result.value = self.value.log10();
+        result
     }
 
     pub fn atan2(self, other: Self) -> Self {
@@ -500,11 +504,15 @@ impl<const N: usize, const H: usize> Jet2<N, H> {
     }
 
     pub fn log(self, base: f64) -> Self {
-        self.ln() * (1.0 / base.ln())
+        self.ln() / base.ln()
     }
 
     pub fn log10(self) -> Self {
-        self.log(10.0)
+        let mut result = self.ln() / std::f64::consts::LN_10;
+        // `f64::log10` is more accurate than a quotient of natural logs, and
+        // the value must be the one a plain `f64` evaluation gives.
+        result.value = self.value.log10();
+        result
     }
 
     pub fn atan2(self, other: Self) -> Self {
@@ -896,11 +904,15 @@ impl<const N: usize, const H: usize, const T: usize> Jet3<N, H, T> {
     }
 
     pub fn log(self, base: f64) -> Self {
-        self.ln() * (1.0 / base.ln())
+        self.ln() / base.ln()
     }
 
     pub fn log10(self) -> Self {
-        self.log(10.0)
+        let mut result = self.ln() / std::f64::consts::LN_10;
+        // `f64::log10` is more accurate than a quotient of natural logs, and
+        // the value must be the one a plain `f64` evaluation gives.
+        result.value = self.value.log10();
+        result
     }
 
     pub fn atan2(self, other: Self) -> Self {

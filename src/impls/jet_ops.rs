@@ -152,9 +152,16 @@ impl<const N: usize> Mul<Jet1<N>> for f64 {
 impl<const N: usize> Div<f64> for Jet1<N> {
     type Output = Self;
 
+    /// Divides every component by `rhs`. Not a multiplication by `1.0 / rhs`:
+    /// that rounds twice, so the value could differ from the `f64` quotient
+    /// in its last bit, and it overflows when `rhs` is below about 5.6e-309.
     fn div(self, rhs: f64) -> Self {
-        let k_inv = 1.0 / rhs;
-        self * k_inv
+        let mut result = self;
+        result.value /= rhs;
+        for x in &mut result.grad {
+            *x /= rhs;
+        }
+        result
     }
 }
 
@@ -366,9 +373,19 @@ impl<const N: usize, const H: usize> Mul<Jet2<N, H>> for f64 {
 impl<const N: usize, const H: usize> Div<f64> for Jet2<N, H> {
     type Output = Self;
 
+    /// Divides every component by `rhs`. Not a multiplication by `1.0 / rhs`:
+    /// that rounds twice, so the value could differ from the `f64` quotient
+    /// in its last bit, and it overflows when `rhs` is below about 5.6e-309.
     fn div(self, rhs: f64) -> Self {
-        let k_inv = 1.0 / rhs;
-        self * k_inv
+        let mut result = self;
+        result.value /= rhs;
+        for x in &mut result.grad {
+            *x /= rhs;
+        }
+        for x in &mut result.hess {
+            *x /= rhs;
+        }
+        result
     }
 }
 
@@ -660,9 +677,22 @@ impl<const N: usize, const H: usize, const T: usize> Mul<Jet3<N, H, T>> for f64 
 impl<const N: usize, const H: usize, const T: usize> Div<f64> for Jet3<N, H, T> {
     type Output = Self;
 
+    /// Divides every component by `rhs`. Not a multiplication by `1.0 / rhs`:
+    /// that rounds twice, so the value could differ from the `f64` quotient
+    /// in its last bit, and it overflows when `rhs` is below about 5.6e-309.
     fn div(self, rhs: f64) -> Self {
-        let k_inv = 1.0 / rhs;
-        self * k_inv
+        let mut result = self;
+        result.value /= rhs;
+        for x in &mut result.grad {
+            *x /= rhs;
+        }
+        for x in &mut result.hess {
+            *x /= rhs;
+        }
+        for x in &mut result.tens {
+            *x /= rhs;
+        }
+        result
     }
 }
 
@@ -757,8 +787,7 @@ impl<const N: usize> MulAssign<f64> for Jet1<N> {
 
 impl<const N: usize> DivAssign<f64> for Jet1<N> {
     fn div_assign(&mut self, rhs: f64) {
-        let inv = 1.0 / rhs;
-        *self *= inv;
+        *self = *self / rhs;
     }
 }
 
@@ -814,8 +843,7 @@ impl<const N: usize, const H: usize> MulAssign<f64> for Jet2<N, H> {
 
 impl<const N: usize, const H: usize> DivAssign<f64> for Jet2<N, H> {
     fn div_assign(&mut self, rhs: f64) {
-        let inv = 1.0 / rhs;
-        *self *= inv;
+        *self = *self / rhs;
     }
 }
 
@@ -880,8 +908,7 @@ impl<const N: usize, const H: usize, const T: usize> MulAssign<f64> for Jet3<N, 
 
 impl<const N: usize, const H: usize, const T: usize> DivAssign<f64> for Jet3<N, H, T> {
     fn div_assign(&mut self, rhs: f64) {
-        let inv = 1.0 / rhs;
-        *self *= inv;
+        *self = *self / rhs;
     }
 }
 
