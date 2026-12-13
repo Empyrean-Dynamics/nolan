@@ -489,7 +489,23 @@ let dec_deg = wrap_180(d - d_ref);                   // (-180°, 180°]
 
 ```rust
 println!("{}", hyperjet::version());
-// Tagged release: "1.0.0"
-// Development:    "1.0.1-dev+a3f7b2c"
-// Dirty:          "1.0.1-dev+a3f7b2c-dirty"
+// Release (tag v1.2.3):            "1.2.3"
+// Candidate (tag v1.2.3-rc.0):     "1.2.3-rc.0"
+// Untagged work:                   "1.2.3-dev+614009f3a2c1"
+// Untagged work, sources modified: "1.2.3-dev+614009f3a2c1.dirty"
 ```
+
+The number is the version in `Cargo.toml`, in every build; no tag is
+read. The manifest says which state the tree is in: `X.Y.Z-dev` for
+untagged work, `X.Y.Z-rc.N` for a release candidate, `X.Y.Z` for the
+release. The crate on crates.io is always a candidate or a release and
+reports its manifest version.
+
+A build of untagged work in a git checkout names the commit it was built
+from (the first 12 characters of its hash) and adds `.dirty` when a file
+git knows of under `src`, `Cargo.toml` or the build script differs from
+that commit. That build runs git, so a crate that takes an untagged commit
+of hyperjet as a git dependency needs git where it builds, or the commit
+named in `HYPERJET_BUILD_COMMIT`; a checkout git cannot read stops the
+build. A tree of untagged work with no `.git` entry reports the bare
+`X.Y.Z-dev`.
