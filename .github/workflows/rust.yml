@@ -48,20 +48,23 @@ jobs:
       - name: Lint
         run: |
           cargo fmt -- --check
+          # Reached only through `include!`, so `cargo fmt` does not see it.
+          rustfmt --check --edition 2024 version_stamp.rs
           cargo clippy --all-targets --all-features
 
-      # Keep Cargo.toml and CITATION.cff versions in lockstep — they are
-      # both load-bearing at tag time (the release workflow refuses to tag
-      # if they disagree). Catching the mismatch here surfaces it on the
-      # PR that bumps the version, not after the tag has already been cut.
-      - name: Verify Cargo.toml and CITATION.cff versions agree
-        run: |
-          cargo_version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
-          citation_version=$(awk '/^version:/ {print $2; exit}' CITATION.cff)
-          if [ "$cargo_version" != "$citation_version" ]; then
-            echo "::error::Cargo.toml version ${cargo_version} does not match CITATION.cff version ${citation_version}"
-            exit 1
-          fi
+      # A commit carries a tagged version only when it is the tagged commit:
+      # the commit after a candidate or a release moves the manifest on to
+      # the next -dev version.
+      - name: Check the manifest version is not already tagged
+        run: bash .github/scripts/check-version-untagged.sh
+
+      # CITATION.cff cites the last tagged version. On the commit that is
+      # tagged that is the manifest version, and the release workflow
+      # refuses the tag if they disagree; catching it here surfaces it on
+      # the pull request that cuts the version, not after the tag. While
+      # the manifest reads X.Y.Z-dev the citation stays at the last tag.
+      - name: Verify CITATION.cff cites the last tagged version
+        run: bash .github/scripts/check-citation-version.sh
 
       # Verify the crate packages cleanly for crates.io — exercises the
       # same tarball-then-build path the release workflow's `cargo publish`

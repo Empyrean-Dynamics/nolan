@@ -1,17 +1,19 @@
-//! Guards that every crate-version reference in `README.md` agrees with the
-//! crate's actual version (`CARGO_PKG_VERSION`, i.e. the `version` field in
-//! `Cargo.toml`).
+//! Guards that every crate-version reference in `README.md` names the last
+//! tagged version, the one a reader can install.
 //!
-//! The published crate is `hyperjet`; the README shows two install snippets —
+//! The published crate is `hyperjet`; the README shows two install snippets:
 //! the bare dependency (`hyperjet = "X.Y.Z"`) and the internal alias
 //! (`nolan = { package = "hyperjet", version = "X.Y.Z" }`). Both hardcode a
-//! version string that a version bump can silently leave stale (the README was
+//! version string that a release can silently leave stale (the README was
 //! caught pinned to 1.11 while the crate had already moved to 1.13).
 //!
-//! CI already checks Cargo.toml against CITATION.cff (`rust.yml`) and the tag
-//! against both (`release.yml`), but nothing checked the README. This test
-//! closes that gap and runs in the normal `cargo test` CI leg — no separate
-//! shell step is needed.
+//! The last tagged version is what `CITATION.cff` cites: the manifest version
+//! on the commit that is tagged, and the previous tag while the manifest
+//! reads `X.Y.Z-dev`. The lint job holds the citation to that
+//! (`.github/scripts/check-citation-version.sh`) and the release workflow
+//! holds the tag to both, so comparing the README with the citation makes
+//! the commit that is tagged update the README too, and keeps it from naming
+//! a version that is not out. The test runs in the normal `cargo test` leg.
 //!
 //! Dependency version requirements are matched at `major.minor` precision: a
 //! Cargo requirement of `"1.13"` or `"1.13.0"` both accept 1.13.x, so a patch
@@ -50,7 +52,17 @@ mod tests {
         let readme = fs::read_to_string(&readme_path)
             .unwrap_or_else(|e| panic!("failed to read {}: {e}", readme_path.display()));
 
-        let crate_version = env!("CARGO_PKG_VERSION");
+        // The version a reader can install is the last tagged one, which is
+        // what CITATION.cff cites: the manifest's on the commit that is
+        // tagged, and the previous tag while the manifest reads X.Y.Z-dev.
+        let citation_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("CITATION.cff");
+        let citation = fs::read_to_string(&citation_path)
+            .unwrap_or_else(|e| panic!("failed to read {}: {e}", citation_path.display()));
+        let crate_version = citation
+            .lines()
+            .find_map(|line| line.strip_prefix("version:"))
+            .map(|value| value.trim().trim_matches(['"', '\'']))
+            .expect("CITATION.cff has a version");
         let want = major_minor(crate_version);
 
         // (human-readable label, extracted version) for every crate version
@@ -84,8 +96,8 @@ mod tests {
                 major_minor(found),
                 want,
                 "README version reference `{label}` is \"{found}\" (major.minor \
-                 {}) but the crate version is \"{crate_version}\" (major.minor \
-                 {want}); update README.md to match Cargo.toml",
+                 {}) but the last tagged version is \"{crate_version}\" (major.minor \
+                 {want}, from CITATION.cff); the commit that is tagged updates both",
                 major_minor(found)
             );
         }
