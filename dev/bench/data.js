@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797204470555,
+  "lastUpdate": 1797224761360,
   "repoUrl": "https://github.com/Empyrean-Dynamics/nolan",
   "entries": {
     "Nolan Benchmarks": [
@@ -21886,6 +21886,714 @@ window.BENCHMARK_DATA = {
           {
             "name": "normal_cdf_abramowitz_stegun_near_tail_x64",
             "value": 387,
+            "range": "± 2",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "moeyensj@users.noreply.github.com",
+            "name": "Joachim Moeyens",
+            "username": "moeyensj"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8191716753bf5270362ca6df8a0a54b8522dbf48",
+          "message": "Take the version from the manifest and name the commit of a development build (#44)\n\n* Report the manifest version and name the commit of a development build\n\nhyperjet::version() computed its number from the nearest git tag when it\nwas built in the repository, so one commit reported different versions\ndepending on what its checkout could see: three commits past v1.15.0, a\nclone with tags reported 1.15.1-dev+741c2a3 and a checkout without tags\n1.16.0-dev+741c2a3. The number now comes from the manifest in every build,\nand the manifest says which state the tree is in: X.Y.Z-dev for untagged\nwork, X.Y.Z-rc.N for a release candidate, X.Y.Z for a release.\n\nA build of untagged work appends the commit it was built from as build\nmetadata (Semantic Versioning 2.0.0, item 10): the first 12 characters of\nthe full hash, a fixed length so that one commit gives one string in every\ncheckout, and .dirty when a file git knows of under src, Cargo.toml or the\nbuild script differs from that commit. A candidate or a release is the\nmanifest verbatim, and its build runs no git command.\n\nFor a -dev manifest the build script\n- clears the variables git exports to hooks, so a build started from\n  another repository's hook is not stamped with that repository's commit;\n- takes the commit only from a tree that is the root of its own working\n  tree;\n- stops the build when the tree holds a .git entry that git cannot answer\n  for: git missing or refusing the repository, a link that leads nowhere,\n  a HEAD that names something other than a commit. A repository that has\n  no commit yet is not an error; it is watched for its first;\n- reruns when HEAD or its log changes, or a file git knows of under the\n  inputs, and not when a tag or another branch moves. A repository\n  without a log of HEAD (reference logs off, or the reftable format) is\n  watched through where its references are stored;\n- reads HYPERJET_BUILD_COMMIT when the tree is not a checkout. A value\n  that is not a commit hash, or that contradicts the checkout, stops the\n  build. A value that is set but empty names nothing.\n\nThe package published to crates.io ships no build script, as before. A\npublished version is a candidate or a release, whose stamp is the manifest\nversion, so version() reports the manifest there. It read the stamp with\noption_env!, which a variable of the same name in a user's environment\ncould set; it now reads the stamp only under a cfg the build script sets,\nand reads nothing from the environment in the package. cargo package\nbuilds the packaged crate without the script.\n\nThe manifest version is unchanged by this commit. The README's version\nsection shows the forms a build reports and says that a development build\nruns git.\n\nTests: 36 of the stamp and of what a tree says, in throwaway repositories\npinned to the files reference format so that a later git default does not\nchange them; 1 of the inherited hook variables, each alone and all\ntogether, in its own binary because it sets them for the process; 3 that\nrun cargo on a generated crate: the stamp following commits and edits and\nno git command for a candidate, counted by a git wrapper; a repository's\nfirst commit refreshing the stamp; and the library's own version()\nwithout a build script reporting the manifest with HYPERJET_VERSION set\nin the environment. tempfile joins the development dependencies for them.\n\n40 mutations of the build script and the library, run on a copy of this\ntree, are all caught: 39 fail at least one test and one (the hash left\nuntrimmed) makes the build script stop the build. They are: the commit\nadded to a release or a candidate; the modified flag dropped or inverted;\nany -dev substring taken for the marker; the hash not lowercased, accepted\nshort, accepted when not hexadecimal; a named value taken as given, or\nwith its non-text bytes dropped, or ignored, or allowed to contradict the\ncheckout, or refused when empty; a candidate consulting git; an unreadable\ncheckout reported as the bare version; a link that leads nowhere taken for\nno entry; a HEAD that names no commit passed off as a repository without\none, or that repository made an error, or not watched; the checkout's\npaths not handed to cargo; the inherited variables kept, or only two of\nthem cleared; optional locks left on; a working tree placed elsewhere\naccepted; paths compared without resolving links; untracked files not\ncounted; the whole tree compared in place of the inputs; the build script\nleft out of the inputs; untracked, ignored or missing files mishandled in\nthe rerun list; the log of HEAD, the stored references, the reftable list\nor the packed references not watched; the script printing no rerun list,\nnot passing the named commit, or not marking its stamp; the library\nignoring the stamp, or reading it from the environment in the package.\n\nNot covered: a candidate or a release does not say when its sources are\nmodified. A new file that no tracked file names, a file removed from the\nindex only, and a file that becomes ignored change no watched path, so the\nmodified flag follows at the next rerun. A tree with no .git entry that\nlater becomes a repository keeps its bare stamp until the manifest\nchanges. git gc rewrites the log of HEAD and rebuilds the crate once.\nWindows is not tested.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\n\n* Mark main as untagged work toward 1.16.0 and check the tagged versions\n\nThe manifest read 1.16.0 on three commits that are not tagged, the\ncitation file cited 1.16.0 with the release date of 1.15.0, and the\nREADME's install lines named 1.16.0, which is not published. A commit\ncarries a tagged version only when it is the tagged commit, so:\n\n- Cargo.toml reads 1.16.0-dev. The commit that is tagged sets 1.16.0, or\n  1.16.0-rc.N for a candidate.\n- CITATION.cff cites the last tag again: 1.15.0, released 2026-09-13, as\n  it reads at v1.15.0.\n- The README's install lines name 1.15.0, the version a reader can\n  install. The commit that is tagged sets the citation's version and date\n  and the install lines.\n\nThe lint job gains three checks:\n\n- check-version-untagged.sh asks the remote for the tag of the manifest's\n  version and fails when that tag is on another commit, which is what\n  makes the commit after a tag move the manifest on to -dev. Its test runs\n  it against a throwaway remote: an annotated and a lightweight tag on\n  this commit pass, one commit later fails, the manifest moved on passes,\n  a remote that cannot be asked exits 2.\n- check-citation-version.sh replaces the step that required the citation\n  to equal the manifest. At a candidate or a release they must be equal;\n  at untagged work the citation must not cite a development version, a\n  version above the one in progress, nor the release that is not out. It\n  reads a quoted value and a line that ends in a carriage return. Its 5\n  tests cover 18 pairs, 9 ways of writing the line, a manifest with\n  carriage returns, the two unreadable cases and this repository's own\n  files. It cannot see whether the cited version was in fact tagged, nor\n  check the release date.\n- rustfmt checks version_stamp.rs, which is reached only through include!\n  and which cargo fmt does not see.\n\ntests/readme_version_sync.rs held the README's install lines to the\nmanifest. It holds them to the citation, so they follow the last tag.\n\nThe release workflow\n- accepts a tag only when it is a release (vX.Y.Z) or a candidate\n  (vX.Y.Z-rc.N), and publishes a candidate as a GitHub pre-release;\n- reads the citation with the script the lint job runs. Its own reader\n  kept the quotes of a quoted value, so a citation that passed lint could\n  fail on the tag;\n- asks the crates.io index before publishing and does not publish a\n  version that is already there. A tag is never pushed twice, so the\n  workflow is what is run again when a later step fails, and a refused\n  second publish stopped it before the release was created;\n- publishes a candidate tag to crates.io as X.Y.Z-rc.N: that is how the\n  crates that depend on hyperjet take it, and a version requirement\n  admits a pre-release only when it names one.\n\n12 mutations of the two scripts and the README test each fail a test:\npassing a tag on another commit, ignoring the commit an annotated tag\npoints at, passing when the remote cannot be asked, reading a version line\noutside the package table; letting untagged work cite the release that is\nnot out, a development version or a version above the one in progress,\nletting a cut cite another version, passing when a version cannot be\nread, keeping the quotes of the cited version or the carriage returns of\nthe manifest; and holding the README to the manifest.\n\nNot covered: no workflow edit has run hosted beyond the lint steps on\nthis pull request. The release workflow's additions are exercised only by\nlocal runs of the tag shape test and of the index lookup against\ncrates.io (1.15.0 found; 1.16.0, 1.16.0-rc.0 and 1.15 not found).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Fable 5.2 <noreply@anthropic.com>",
+          "timestamp": "2026-12-13T20:45:43-08:00",
+          "tree_id": "d443704f8871db9dc6ef670995f49b51e58d94e6",
+          "url": "https://github.com/Empyrean-Dynamics/nolan/commit/8191716753bf5270362ca6df8a0a54b8522dbf48"
+        },
+        "date": 1797224760663,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "jet1_6_constant",
+            "value": 1,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet2_6_constant",
+            "value": 8,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet3_6_constant",
+            "value": 27,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet1_6_variable",
+            "value": 1,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet2_6_variable",
+            "value": 9,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet3_6_variable",
+            "value": 28,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet1_6_add",
+            "value": 4,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet2_6_add",
+            "value": 18,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet3_6_add",
+            "value": 90,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet1_6_mul",
+            "value": 4,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet2_6_mul",
+            "value": 35,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet3_6_mul",
+            "value": 185,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet1_6_div",
+            "value": 5,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet2_6_div",
+            "value": 46,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet3_6_div",
+            "value": 206,
+            "range": "± 8",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet1_6_mul_scalar",
+            "value": 3,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet2_6_mul_scalar",
+            "value": 15,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet3_6_mul_scalar",
+            "value": 60,
+            "range": "± 4",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet1_6_sin",
+            "value": 8,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet2_6_sin",
+            "value": 32,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet3_6_sin",
+            "value": 147,
+            "range": "± 1",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet1_6_cos",
+            "value": 8,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet2_6_cos",
+            "value": 32,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet3_6_cos",
+            "value": 142,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet1_6_sqrt",
+            "value": 3,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet2_6_sqrt",
+            "value": 30,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet3_6_sqrt",
+            "value": 146,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet1_6_powi_3",
+            "value": 3,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet2_6_powi_3",
+            "value": 25,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet3_6_powi_3",
+            "value": 136,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet1_6_atan2",
+            "value": 12,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet2_6_atan2",
+            "value": 48,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet3_6_atan2",
+            "value": 338,
+            "range": "± 1",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet1_6_gravity_accel",
+            "value": 30,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet2_6_gravity_accel",
+            "value": 136,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet3_6_gravity_accel",
+            "value": 1041,
+            "range": "± 3",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet1_9_add",
+            "value": 6,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet2_9_add",
+            "value": 40,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet3_9_add",
+            "value": 253,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet1_9_mul",
+            "value": 7,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet2_9_mul",
+            "value": 71,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet3_9_mul",
+            "value": 646,
+            "range": "± 1",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet1_9_sin",
+            "value": 9,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet2_9_sin",
+            "value": 53,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet3_9_sin",
+            "value": 445,
+            "range": "± 2",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet1_9_gravity_accel",
+            "value": 37,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet2_9_gravity_accel",
+            "value": 252,
+            "range": "± 2",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet3_9_gravity_accel",
+            "value": 4347,
+            "range": "± 91",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet1_6_extract_grad",
+            "value": 2,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet1_9_extract_grad",
+            "value": 4,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet2_6_extract_hess",
+            "value": 24,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet2_9_extract_hess",
+            "value": 54,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet3_6_extract_tens",
+            "value": 140,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "jet3_9_extract_tens",
+            "value": 601,
+            "range": "± 1",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "differentiate1_6_gravity_magnitude",
+            "value": 7,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "differentiate2_6_gravity_magnitude",
+            "value": 104,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "differentiate3_6_gravity_magnitude",
+            "value": 822,
+            "range": "± 2",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "differentiate1_6_3_gravity_accel",
+            "value": 25,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "differentiate_dyn_6_3_first_gravity",
+            "value": 45,
+            "range": "± 1",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "differentiate_dyn_6_3_second_gravity",
+            "value": 259,
+            "range": "± 8",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "differentiate_dyn_6_3_third_gravity",
+            "value": 1485,
+            "range": "± 3",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "dot3_f64",
+            "value": 0,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "cross3_f64",
+            "value": 1,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "norm3_f64",
+            "value": 1,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "dot3_jet1_6",
+            "value": 3,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "cross3_jet1_6",
+            "value": 11,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "norm3_jet1_6",
+            "value": 3,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "mat6_solve_f64",
+            "value": 85,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "mat6_inv_f64",
+            "value": 106,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "mat6_solve_jet1_6",
+            "value": 569,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "mat6_inv_jet1_6",
+            "value": 825,
+            "range": "± 6",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "mat9_solve_f64",
+            "value": 187,
+            "range": "± 6",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "mat9_inv_f64",
+            "value": 294,
+            "range": "± 1",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "mat9_solve_jet1_9",
+            "value": 2183,
+            "range": "± 6",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "mat9_inv_jet1_9",
+            "value": 3744,
+            "range": "± 11",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "mat_solve_6_f64",
+            "value": 206,
+            "range": "± 1",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "mat_solve_9_f64",
+            "value": 641,
+            "range": "± 39",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "mat_transpose_2x6",
+            "value": 2,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "mat_mul_2x2x6",
+            "value": 3,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "mat_mul_6x2x6",
+            "value": 9,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "mat_ata_2x6",
+            "value": 8,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "mat_vec_mul_2",
+            "value": 0,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "mat_det_6",
+            "value": 67,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "mat_trace_cube_6",
+            "value": 129,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "mat_frobenius_6x6",
+            "value": 8,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "mat_largest_singular_value_6",
+            "value": 2936,
+            "range": "± 4",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "condition_number_6",
+            "value": 8487,
+            "range": "± 104",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "sym_eigenvalues_3",
+            "value": 44,
+            "range": "± 2",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "mat_symmetric_eigen_6",
+            "value": 1187,
+            "range": "± 1",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "nearest_psd_6",
+            "value": 1201,
+            "range": "± 1",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "tikhonov_with_report_6",
+            "value": 9408,
+            "range": "± 64",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "sample_statistics_6_n50",
+            "value": 289,
+            "range": "± 4",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "sigma_points_6",
+            "value": 131,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "split_gaussian_6_k3",
+            "value": 72,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "split_gaussian_6_k5",
+            "value": 103,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "split_gaussian_6_k7",
+            "value": 112,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "split_gaussian_6_k15",
+            "value": 158,
+            "range": "± 1",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "linspace_64",
+            "value": 70,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "logspace_64",
+            "value": 233,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "linear_clamped_64",
+            "value": 6,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "wrap_pi_x64",
+            "value": 225,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "wrap_2pi_x64",
+            "value": 223,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "wrap_180_x64",
+            "value": 145,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "wrap_360_x64",
+            "value": 159,
+            "range": "± 3",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "normal_cdf_bulk_x64",
+            "value": 1418,
+            "range": "± 23",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "normal_cdf_near_tail_x64",
+            "value": 8768,
+            "range": "± 43",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "normal_cdf_deep_tail_x64",
+            "value": 2754,
+            "range": "± 8",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "normal_sf_near_tail_x64",
+            "value": 8740,
+            "range": "± 35",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "normal_pdf_bulk_x64",
+            "value": 214,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "normal_pdf_tail_x64",
+            "value": 559,
+            "range": "± 1",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "normal_cdf_difference_straddling_x64",
+            "value": 2765,
+            "range": "± 7",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "normal_cdf_difference_same_side_x64",
+            "value": 14927,
+            "range": "± 42",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "normal_cdf_abramowitz_stegun_bulk_x64",
+            "value": 386,
+            "range": "± 1",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "normal_cdf_abramowitz_stegun_near_tail_x64",
+            "value": 386,
             "range": "± 2",
             "unit": "ns/iter"
           }
