@@ -1,54 +1,72 @@
-//! # nolan (`hyperjet`) — forward-mode automatic differentiation with const-generic jets
+//! # hyperjet: automatic differentiation for Rust
 //!
-//! Forward-mode automatic differentiation built around const-generic,
-//! stack-allocated hyperdual numbers (*jets*): [`Jet1<N>`] for gradients,
-//! [`Jet2<N, H>`] for full Hessians, and [`Jet3<N, H, T>`] for third-order
-//! tensors. No `Vec`, no `Box`, no heap. The same function body type-checks
-//! against `f64` (no derivatives), [`Jet1`] (gradients), [`Jet2`] (Hessians),
-//! or [`Jet3`] (third-order tensors).
+//! Gradients, Jacobians, Hessians and third-order tensors of ordinary Rust
+//! functions. The function runs on numbers that carry their own derivatives
+//! (*jets*, or hyper-dual numbers): nothing is derived by hand, there is no
+//! step size, and there is no truncation error. Forward mode, jets that are
+//! fixed-size arrays on the stack, no dependencies.
 //!
 //! ```
-//! use hyperjet::jets::Jet1;
+//! use hyperjet::differentiate::{differentiate1, differentiate1_vec, differentiate2};
 //!
-//! let x = Jet1::<2>::variable(1.5, 0);
-//! let y = Jet1::<2>::variable(2.0, 1);
-//! let f = x * x + y;
-//! assert_eq!(f.value, 4.25);
-//! assert_eq!(f.grad, [3.0, 1.0]); // df/dx = 2x = 3, df/dy = 1
+//! // Gradient
+//! let (value, grad) = differentiate1([1.5, 2.0], |[x, y]| x * y + x * x);
+//! assert_eq!((value, grad), (5.25, [5.0, 1.5]));
+//!
+//! // Jacobian, jac[output][input]
+//! let (_, jac) = differentiate1_vec([3.0, 4.0], |[x, y]| [(x * x + y * y).sqrt(), x * y]);
+//! assert_eq!(jac[1], [4.0, 3.0]);
+//!
+//! // Hessian: 3 inputs, 6 = 3 * 4 / 2 distinct second derivatives
+//! let (_, _, hess) = differentiate2::<3, 6, _>([1.0, 2.0, 3.0], |[x, y, z]| x * y * z);
+//! assert_eq!(hess[0][1], 3.0);
 //! ```
 //!
-//! ## What's in the box
+//! ## Where to start
 //!
-//! - [`jets`] — `Jet1<N>` / `Jet2<N, H>` / `Jet3<N, H, T>` types and operator
-//!   impls. Stack-allocated, const-generic over parameter count.
-//! - [`traits`] — `Differentiable`, `FirstOrder`, `SecondOrder`, `ThirdOrder`,
-//!   `DifferentiableMath`, `AutoDiff` — write functions once, run with any
-//!   jet order.
-//! - [`differentiate`] — convenience wrappers (`differentiate1`,
-//!   `differentiate2_6`, `differentiate3_9`, runtime-dispatched
-//!   `differentiate_dyn_*`) that hide the jet seeding + extraction
-//!   boilerplate.
-//! - [`linalg`] — stack-allocated generic matrix operations (`mat_solve`,
-//!   `mat_inv`, `mat_cholesky`, eigendecomposition, condition number,
-//!   covariance regularization) that compose with any jet order.
-//! - [`statistics`] — multivariate Gaussian primitives (sigma points,
-//!   Gaussian-mixture splitting, sample statistics) and scalar distributions
-//!   (`ln_gamma`, `chi2_sf`, etc.).
-//! - [`grids`] — `linspace`, `logspace`, `linear_clamped`.
-//! - [`angles`] — `wrap_pi`, `wrap_2pi`, `wrap_180`, `wrap_360`.
+//! | You want | Use |
+//! |---|---|
+//! | the derivatives of one function | [`differentiate`]: `differentiate1`, `differentiate2`, `differentiate3`, and their `_vec` forms for several outputs |
+//! | one function body for `f64` and every order | the bound [`traits::DifferentiableMath`] |
+//! | the order chosen at run time | [`differentiate::differentiate_dyn`] |
+//! | a jet inside your own types | [`jets::Jet1`], [`jets::Jet2`], [`jets::Jet3`] |
+//! | a least-squares fit | [`optimization::lm`] |
+//! | to solve or invert a small matrix on `f64` or on jets, or factor one on `f64` | [`linalg`] |
+//! | sigma points, Gaussian mixtures, normal and chi-squared tails | [`statistics`] |
+//! | to wrap an angle, or a grid | [`angles`], [`grids`] |
 //!
-//! Built for astrodynamics (orbit determination, covariance propagation,
-//! close-approach sensitivity analysis), but the core types are
-//! domain-agnostic and useful anywhere exact stack-allocated forward-mode
-//! derivatives matter: optimization, robotics inverse kinematics, physics
-//! simulation, ML gradient checking, sensitivity analysis.
+//! ## Writing a function that takes jets
 //!
-//! [`Jet1`]: jets::Jet1
-//! [`Jet2`]: jets::Jet2
-//! [`Jet3`]: jets::Jet3
-//! [`Jet1<N>`]: jets::Jet1
-//! [`Jet2<N, H>`]: jets::Jet2
-//! [`Jet3<N, H, T>`]: jets::Jet3
+//! ```
+//! use hyperjet::differentiate::differentiate1;
+//! use hyperjet::traits::DifferentiableMath;
+//!
+//! fn energy<T: DifferentiableMath>([q, p]: [T; 2], stiffness: f64) -> T {
+//!     p * p * 0.5 + T::constant(1.0) - (q * stiffness).cos()
+//! }
+//!
+//! let plain: f64 = energy([0.3, 0.1], 2.0);
+//! let (value, _gradient) = differentiate1([0.3, 0.1], |x| energy(x, 2.0));
+//! assert_eq!(plain, value);
+//! ```
+//!
+//! - [`DifferentiableMath`](traits::DifferentiableMath) covers `f64` and every
+//!   jet. [`AutoDiff`](traits::AutoDiff) leaves `f64` out.
+//! - In generic code the plain number goes on the right (`x * 2.0`), a
+//!   reciprocal is `T::constant(1.0) / x`, and the arctangent is
+//!   `T::atan2(y, x)`. On a concrete jet `2.0 * x`, `1.0 / x` and `y.atan2(x)`
+//!   work too.
+//! - Jets have no ordering. Branch on `x.value()`; the derivative is that of
+//!   the branch taken.
+//!
+//! ## When to use something else
+//!
+//! hyperjet computes in `f64`, needs the standard library, and fixes the
+//! number of inputs at compile time. For other scalars, `no_std`, or sizes
+//! known only at run time, choose another crate. Forward mode costs more with
+//! every input, so a gradient with hundreds of inputs belongs to reverse mode.
+//! The README has accuracy and timing beside `num-dual`, `hyperdual` and finite
+//! differences.
 
 // Validate that every ```rust block in README.md compiles as a doctest.
 // Blocks that reference undefined identifiers should be marked with
@@ -57,6 +75,16 @@
 #[doc = include_str!("../README.md")]
 #[cfg(doctest)]
 pub struct ReadmeDoctests;
+
+// The same for the coding-agent skill, whose examples an agent copies. The
+// package on crates.io ships neither `plugins/` nor `build.rs`, and the build
+// script is what sets `hyperjet_stamped`, so this exists in the repository
+// only.
+#[doc = include_str!("../plugins/hyperjet/skills/hyperjet/SKILL.md")]
+#[doc = include_str!("../plugins/hyperjet/skills/hyperjet/references/recipes.md")]
+#[doc = include_str!("../plugins/hyperjet/skills/hyperjet/references/api.md")]
+#[cfg(all(doctest, hyperjet_stamped))]
+pub struct SkillDoctests;
 
 pub mod angles;
 pub mod differentiate;

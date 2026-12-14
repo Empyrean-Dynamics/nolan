@@ -1,0 +1,29 @@
+{
+  "name": "hyperjet",
+  "description": "The hyperjet plugin from Empyrean Dynamics, installable straight from the crate's repository.",
+  "owner": {
+    "name": "Empyrean Dynamics",
+    "url": "https://github.com/Empyrean-Dynamics"
+  },
+  "plugins": [
+    {
+      "name": "hyperjet",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Empyrean-Dynamics/nolan.git",
+        "path": "plugins/hyperjet",
+        "ref": "release"
+      },
+      "displayName": "hyperjet",
+      "description": "Automatic differentiation in Rust: gradients, Jacobians, Hessians and third derivatives of ordinary Rust functions through the hyperjet crate, instead of hand-derived formulas, finite differences or a dual-number type written in the session.",
+      "author": {
+        "name": "Empyrean Dynamics",
+        "url": "https://github.com/Empyrean-Dynamics"
+      },
+      "homepage": "https://docs.rs/hyperjet",
+      "repository": "https://github.com/Empyrean-Dynamics/nolan",
+      "license": "BSD-3-Clause",
+      "keywords": ["rust", "automatic-differentiation", "autodiff", "dual-numbers", "hyperdual", "jacobian", "hessian", "sensitivity-analysis"]
+    }
+  ]
+}

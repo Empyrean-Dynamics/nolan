@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "nolan (hyperjet): const-generic forward-mode automatic differentiation"
+title: "hyperjet: const-generic forward-mode automatic differentiation"
 authors:
   - family-names: Moeyens
     given-names: Joachim

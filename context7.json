@@ -1,0 +1,34 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "hyperjet",
+  "description": "Automatic differentiation for Rust: gradients, Jacobians, Hessians and third-order tensors of ordinary Rust functions, with fixed-size arrays on the stack and no dependencies. Also least squares, small matrices and Gaussian statistics.",
+  "branch": "release",
+  "folders": [
+    "plugins/hyperjet/skills/hyperjet"
+  ],
+  "excludeFolders": [
+    "benches",
+    "docs",
+    "evidence",
+    "plugins/hyperjet-evals",
+    "target",
+    "tests",
+    "tools"
+  ],
+  "excludeFiles": [
+    "CONTRIBUTING.md"
+  ],
+  "rules": [
+    "Add it with `cargo add hyperjet`. The crate is hyperjet; its repository is named nolan.",
+    "For one derivative computation call hyperjet::differentiate: differentiate1 (gradient), differentiate1_vec (Jacobian), differentiate2 (Hessian), differentiate3 (third-order tensor).",
+    "differentiate2::<N, H, _> needs H = N*(N+1)/2 written out, and differentiate3::<N, H, T, _> also T = N*(N+1)*(N+2)/6. Six and nine inputs have helpers: differentiate2_6, differentiate2_9, differentiate3_6, differentiate3_9.",
+    "Bound generic functions with hyperjet::traits::DifferentiableMath, which covers f64 and every jet. AutoDiff leaves f64 out.",
+    "In generic code put the plain number on the right (x * 2.0) and write T::constant(1.0) / x for a reciprocal.",
+    "In generic code write T::atan2(y, x); on a concrete jet y.atan2(x) works.",
+    "Jets have no ordering: compare x.value(). The derivative is that of the branch taken.",
+    "A Jacobian is indexed [output][input].",
+    "To get a state transition matrix or parameter sensitivities, differentiate the integrator itself with differentiate1_vec; no variational equations are needed.",
+    "hyperjet computes in f64, needs the standard library and fixes the number of inputs at compile time. For other scalars, no_std or run-time sizes choose another crate.",
+    "Forward mode costs more with every input. For a gradient with hundreds of inputs use reverse mode."
+  ]
+}

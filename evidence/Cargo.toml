@@ -1,0 +1,47 @@
+[package]
+name = "hyperjet-evidence"
+version = "0.0.0"
+edition = "2024"
+publish = false
+description = "Accuracy, time and memory evidence for hyperjet against num-dual, hyperdual and finite differences"
+
+# Not a member of any workspace: its own lockfile, and the root package does
+# not ship it.
+[workspace]
+
+[lib]
+name = "evidence"
+path = "src/lib.rs"
+# The crate holds no examples in its docs; the root .cargo/config.toml of a
+# local checkout points rustdoc at a header file that only the root crate has.
+doctest = false
+
+[[bin]]
+name = "evidence"
+path = "src/main.rs"
+
+[dependencies]
+hyperjet = { path = ".." }
+num-dual = "=0.16.0"
+hyperdual = "=1.5.0"
+nalgebra = "0.35"
+num-traits = "0.2"
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+sha2 = "0.10"
+
+# `release` is cargo's own default release profile, untouched. The other three
+# change one setting each, or both.
+[profile.cgu1]
+inherits = "release"
+codegen-units = 1
+
+[profile.lto]
+inherits = "release"
+lto = "fat"
+
+[profile.lto-cgu1]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
