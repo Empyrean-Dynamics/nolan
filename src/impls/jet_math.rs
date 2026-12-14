@@ -1,4 +1,18 @@
-use crate::jets::{Jet1, Jet2, Jet3, hess_idx, tens_idx, tens_size};
+use crate::jets::{Jet1, Jet2, Jet3, hess_idx, tens_idx};
+
+/// `coefficient * power` for a derivative of \\( x^n \\), where the coefficient
+/// \\( n (n-1) \cdots \\) is zero once the derivative's order exceeds a whole
+/// exponent. The derivative is then zero everywhere, also at \\( x = 0 \\), where
+/// the remaining power is infinite and the product would be NaN. With that,
+/// \\( x^0 \\) of a NaN has the value 1, as for `f64`, and derivatives of zero.
+#[inline(always)]
+fn times_power(coefficient: f64, power: f64) -> f64 {
+    if coefficient == 0.0 {
+        0.0
+    } else {
+        coefficient * power
+    }
+}
 
 // ─── Jet1 unary helper macro ────────────────────────────────────
 
@@ -116,7 +130,7 @@ impl<const N: usize> Jet1<N> {
     pub fn powi(self, n: i32) -> Self {
         let nf = n as f64;
         let phi = self.value.powi(n);
-        let phi_p = nf * self.value.powi(n - 1);
+        let phi_p = times_power(nf, self.value.powi(n - 1));
         let mut result = Jet1 {
             value: phi,
             grad: [0.0; N],
@@ -129,7 +143,7 @@ impl<const N: usize> Jet1<N> {
 
     pub fn powf(self, n: f64) -> Self {
         let phi = self.value.powf(n);
-        let phi_p = n * self.value.powf(n - 1.0);
+        let phi_p = times_power(n, self.value.powf(n - 1.0));
         let mut result = Jet1 {
             value: phi,
             grad: [0.0; N],
@@ -462,8 +476,8 @@ impl<const N: usize, const H: usize> Jet2<N, H> {
         let nf = n as f64;
         let v = self.value;
         let phi = v.powi(n);
-        let phi_p = nf * v.powi(n - 1);
-        let phi_pp = nf * (nf - 1.0) * v.powi(n - 2);
+        let phi_p = times_power(nf, v.powi(n - 1));
+        let phi_pp = times_power(nf * (nf - 1.0), v.powi(n - 2));
         let mut result = Jet2 {
             value: phi,
             grad: [0.0; N],
@@ -484,8 +498,8 @@ impl<const N: usize, const H: usize> Jet2<N, H> {
     pub fn powf(self, n: f64) -> Self {
         let v = self.value;
         let phi = v.powf(n);
-        let phi_p = n * v.powf(n - 1.0);
-        let phi_pp = n * (n - 1.0) * v.powf(n - 2.0);
+        let phi_p = times_power(n, v.powf(n - 1.0));
+        let phi_pp = times_power(n * (n - 1.0), v.powf(n - 2.0));
         let mut result = Jet2 {
             value: phi,
             grad: [0.0; N],
@@ -827,9 +841,9 @@ impl<const N: usize, const H: usize, const T: usize> Jet3<N, H, T> {
     pub fn powi(self, n: i32) -> Self {
         let nf = n as f64;
         let phi = self.value.powi(n);
-        let phi_p = nf * self.value.powi(n - 1);
-        let phi_pp = nf * (nf - 1.0) * self.value.powi(n - 2);
-        let phi_ppp = nf * (nf - 1.0) * (nf - 2.0) * self.value.powi(n - 3);
+        let phi_p = times_power(nf, self.value.powi(n - 1));
+        let phi_pp = times_power(nf * (nf - 1.0), self.value.powi(n - 2));
+        let phi_ppp = times_power(nf * (nf - 1.0) * (nf - 2.0), self.value.powi(n - 3));
         let mut result = Jet3 {
             value: phi,
             grad: [0.0; N],
@@ -866,9 +880,9 @@ impl<const N: usize, const H: usize, const T: usize> Jet3<N, H, T> {
 
     pub fn powf(self, n: f64) -> Self {
         let phi = self.value.powf(n);
-        let phi_p = n * self.value.powf(n - 1.0);
-        let phi_pp = n * (n - 1.0) * self.value.powf(n - 2.0);
-        let phi_ppp = n * (n - 1.0) * (n - 2.0) * self.value.powf(n - 3.0);
+        let phi_p = times_power(n, self.value.powf(n - 1.0));
+        let phi_pp = times_power(n * (n - 1.0), self.value.powf(n - 2.0));
+        let phi_ppp = times_power(n * (n - 1.0) * (n - 2.0), self.value.powf(n - 3.0));
         let mut result = Jet3 {
             value: phi,
             grad: [0.0; N],
@@ -939,12 +953,39 @@ impl<const N: usize, const H: usize, const T: usize> Jet3<N, H, T> {
                 result.hess[idx] = (du_ij - result.grad[i] * dr2_j) / r2;
             }
         }
-        // Third-order via atan(y/x) — the quadrant correction is constant
-        // so its third derivatives are zero.
-        let ratio = self / other;
-        let atan_ratio = ratio.atan();
-        for i in 0..tens_size(N) {
-            result.tens[i] = atan_ratio.tens[i];
+        // The quotient rule once more, as at orders one and two: with
+        // θ_i = u_i / r², u_i = g f_i - f g_i, every term is divided by r² and
+        // by nothing else, so only the origin is singular. The quotient f / g
+        // of atan(f / g) would be singular wherever g = 0.
+        for i in 0..N {
+            for j in 0..=i {
+                let h_ij = hess_idx(i, j);
+                let dr2_j = 2.0 * (f * self.grad[j] + g * other.grad[j]);
+                for k in 0..=j {
+                    let t_idx = tens_idx(i, j, k);
+                    let h_ik = hess_idx(i, k);
+                    let h_jk = hess_idx(j, k);
+                    let du_ijk = g * self.tens[t_idx]
+                        + other.grad[k] * self.hess[h_ij]
+                        + other.grad[j] * self.hess[h_ik]
+                        + other.hess[h_jk] * self.grad[i]
+                        - f * other.tens[t_idx]
+                        - self.grad[k] * other.hess[h_ij]
+                        - self.grad[j] * other.hess[h_ik]
+                        - self.hess[h_jk] * other.grad[i];
+                    let dr2_k = 2.0 * (f * self.grad[k] + g * other.grad[k]);
+                    let dr2_jk = 2.0
+                        * (self.grad[j] * self.grad[k]
+                            + f * self.hess[h_jk]
+                            + other.grad[j] * other.grad[k]
+                            + g * other.hess[h_jk]);
+                    result.tens[t_idx] = (du_ijk
+                        - result.hess[h_ij] * dr2_k
+                        - result.hess[h_ik] * dr2_j
+                        - result.grad[i] * dr2_jk)
+                        / r2;
+                }
+            }
         }
         result
     }
