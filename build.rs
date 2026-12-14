@@ -1,66 +1,29 @@
+include!("version_stamp.rs");
+
+/// Hand the library the version it reports (`hyperjet::version()`).
+///
+/// The decision is `build_stamp`'s, in `version_stamp.rs`, where the tests
+/// reach it. This script reads the environment, prints what it returns, and
+/// stops the build on its errors.
 fn main() {
-    // Re-run if git state changes
-    println!("cargo:rerun-if-changed=.git/HEAD");
-    println!("cargo:rerun-if-changed=.git/refs/heads/");
-    println!("cargo:rerun-if-changed=.git/refs/tags/");
+    println!("cargo:rerun-if-env-changed={COMMIT_VARIABLE}");
 
-    let hash = run_git(&["rev-parse", "--short", "HEAD"]).unwrap_or_else(|| "unknown".into());
+    let manifest_version =
+        std::env::var("CARGO_PKG_VERSION").expect("cargo sets CARGO_PKG_VERSION for build scripts");
+    let directory = std::path::PathBuf::from(
+        std::env::var_os("CARGO_MANIFEST_DIR")
+            .expect("cargo sets CARGO_MANIFEST_DIR for build scripts"),
+    );
+    let named = std::env::var_os(COMMIT_VARIABLE);
 
-    let dirty = run_git(&["status", "--porcelain"])
-        .map(|s| !s.is_empty())
-        .unwrap_or(false);
+    let stamp = build_stamp(&manifest_version, &directory, named.as_deref())
+        .unwrap_or_else(|message| panic!("{message}"));
 
-    // Use git describe to find the latest version tag and distance from it.
-    // Format: "v1.0.0" (exactly on tag) or "v1.0.0-3-gabcdef" (3 commits after tag)
-    let version = match run_git(&["describe", "--tags", "--match", "v*"]) {
-        Some(describe) => {
-            if describe.contains('-') {
-                // v1.0.0-3-gabcdef → we're past the tag, bump patch and add -dev
-                let tag = describe.split('-').next().unwrap_or(&describe);
-                let base = tag.strip_prefix('v').unwrap_or(tag);
-                let bumped = bump_patch(base);
-                format!("{bumped}-dev")
-            } else {
-                // Exactly on the tag: v1.0.0
-                let base = describe.strip_prefix('v').unwrap_or(&describe);
-                base.to_string()
-            }
-        }
-        None => {
-            // No tags yet, fall back to Cargo.toml version + -dev
-            format!("{}-dev", env!("CARGO_PKG_VERSION"))
-        }
-    };
-
-    // On a tagged release the tag is the identity — only add the hash for dev builds.
-    let on_tag = run_git(&["describe", "--tags", "--match", "v*", "--exact-match"]).is_some();
-
-    let suffix = match (on_tag, dirty) {
-        (true, false) => String::new(),            // 1.0.0
-        (true, true) => "+dirty".into(),           // 1.0.0+dirty
-        (false, false) => format!("+{hash}"),      // 1.0.1-dev+f82c1a0
-        (false, true) => format!("+{hash}-dirty"), // 1.0.1-dev+f82c1a0-dirty
-    };
-
-    println!("cargo:rustc-env=GIT_VERSION={version}{suffix}");
-}
-
-fn run_git(args: &[&str]) -> Option<String> {
-    std::process::Command::new("git")
-        .args(args)
-        .output()
-        .ok()
-        .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
-}
-
-/// Bump the patch component: "1.0.0" → "1.0.1"
-fn bump_patch(version: &str) -> String {
-    let parts: Vec<&str> = version.split('.').collect();
-    if parts.len() == 3
-        && let Ok(patch) = parts[2].parse::<u64>()
-    {
-        return format!("{}.{}.{}", parts[0], parts[1], patch + 1);
+    for path in &stamp.rerun_if_changed {
+        println!("cargo:rerun-if-changed={}", path.display());
     }
-    version.to_string()
+    // The library reads the stamp only when this script made it. The package
+    // on crates.io ships without the script and reports its manifest version.
+    println!("cargo:rustc-cfg=hyperjet_stamped");
+    println!("cargo:rustc-env=HYPERJET_VERSION={}", stamp.version);
 }

@@ -1,6 +1,6 @@
 [package]
 name = "hyperjet"
-version = "1.16.0"
+version = "1.16.0-dev"
 edition = "2024"
 rust-version = "1.90.0"
 authors = ["Joachim Moeyens <joachim@empyrean-dynamics.com>", "Empyrean Dynamics"]
@@ -16,11 +16,17 @@ include = ["src/**/*", "Cargo.toml", "LICENSE", "README.md", "docs/katex-header.
 [lib]
 name = "hyperjet"
 
+# Set by build.rs when it stamps the version. The package on crates.io ships
+# no build script, so the name is declared here for both builds.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(hyperjet_stamped)'] }
+
 [package.metadata.docs.rs]
 rustdoc-args = ["--html-in-header", "docs/katex-header.html"]
 
 [dev-dependencies]
 rusty-hook = "^0.11.2"
+tempfile = "3.10.1"
 criterion = { version = "0.4", features = ["html_reports"] }
 
 [[bench]]

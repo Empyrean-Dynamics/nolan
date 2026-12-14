@@ -68,13 +68,26 @@ pub mod optimization;
 pub mod statistics;
 pub mod traits;
 
-/// Returns the full version string, e.g. "1.0.0+a3f7b2c" or "1.0.1-dev+f82c1a0-dirty".
+/// The version of this build.
 ///
-/// Source builds inside the repo get the git-described version from `build.rs`.
-/// Builds from the published crates.io tarball — which intentionally does not
-/// ship `build.rs` — fall back to the static `CARGO_PKG_VERSION` so that
-/// `hyperjet::version()` reports a clean release identifier (e.g. `"1.7.1"`)
-/// to downstream callers.
+/// The number is the manifest's in every build. A release reports it bare
+/// (in the form `1.2.3`), and so does a release candidate (`1.2.3-rc.0`). A
+/// build of untagged work in a git checkout, whose manifest ends in `-dev`,
+/// also names the commit it was built from (`1.2.3-dev+614009f3a2c1`) and
+/// says when the sources differ from that commit
+/// (`1.2.3-dev+614009f3a2c1.dirty`).
+///
+/// The stamp is made by `build.rs`, which the package published to crates.io
+/// does not ship. A published version is a candidate or a release, whose
+/// stamp is the manifest version, so the package reports that directly: its
+/// build runs no build script and reads nothing from the environment.
 pub fn version() -> &'static str {
-    option_env!("GIT_VERSION").unwrap_or(env!("CARGO_PKG_VERSION"))
+    #[cfg(hyperjet_stamped)]
+    {
+        env!("HYPERJET_VERSION")
+    }
+    #[cfg(not(hyperjet_stamped))]
+    {
+        env!("CARGO_PKG_VERSION")
+    }
 }
