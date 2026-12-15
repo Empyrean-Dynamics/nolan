@@ -2,11 +2,12 @@
   "schema": "hyperjet-evidence/1",
   "provenance": {
     "hyperjet": {
-      "version": "1.16.0-dev+18a3b925e15e",
-      "commit": "18a3b925e15e97251adac6d13365a63d942ac9f5",
+      "version": "1.16.0-dev+b912e89d4510",
+      "commit": "b912e89d4510f3f622ec55b8e31066d32dedf4e8",
       "dirty": false,
-      "src_tree": "974c39254ba5672be08b27041bbdcc00eb5a6e5e"
+      "src_tree": "484def5bfcc3b6d510c1e166b611fecd71a7485c"
     },
+    "evidence_tree": "6d943e678698a781fa9579eba3fe855ff22927df",
     "compared": {
       "hyperdual": {
         "version": "1.5.0",
@@ -32,9 +33,9 @@
       "os": "macOS 26.6.2",
       "rustc": "1.93.1",
       "threads": 1,
-      "started": "2026-12-14T10:54:25Z",
-      "load_before": 1.98046875,
-      "load_after": 2.09326171875
+      "started": "2026-12-15T06:25:07Z",
+      "load_before": 1.9296875,
+      "load_after": 2.22705078125
     }
   ],
   "profiles": [
@@ -6715,12 +6716,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 132.36208853575482,
-        "p10": 131.3688989784336,
-        "p90": 133.78093076049944
+        "median": 131.82699083861877,
+        "p10": 130.68181818181816,
+        "p90": 146.80232558139534
       },
       "repeats": 101,
-      "calls_per_repeat": 2643,
+      "calls_per_repeat": 2838,
       "checked_against_reference": 1.0503256187096403e-15
     },
     {
@@ -6733,12 +6734,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 124.21127848590191,
-        "p10": 123.59984550019314,
-        "p90": 127.09231363460795
+        "median": 125.20124195032201,
+        "p10": 124.15685372585098,
+        "p90": 140.11246550137994
       },
       "repeats": 101,
-      "calls_per_repeat": 2589,
+      "calls_per_repeat": 4348,
       "checked_against_reference": 1.0503256187096403e-15
     },
     {
@@ -6751,12 +6752,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 122.36750902527075,
-        "p10": 121.97653429602889,
-        "p90": 125.30072202166063
+        "median": 124.139,
+        "p10": 122.70833333333333,
+        "p90": 137.389
       },
       "repeats": 101,
-      "calls_per_repeat": 2770,
+      "calls_per_repeat": 3000,
       "checked_against_reference": 1.0503256187096403e-15
     },
     {
@@ -6769,12 +6770,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 123.98203377650019,
-        "p10": 123.54761049227452,
-        "p90": 127.06611570247934
+        "median": 124.69474034620505,
+        "p10": 123.87649800266313,
+        "p90": 137.49733688415446
       },
       "repeats": 101,
-      "calls_per_repeat": 2783,
+      "calls_per_repeat": 3004,
       "checked_against_reference": 1.0503256187096403e-15
     },
     {
@@ -6787,9 +6788,9 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 1179.03515625,
-        "p10": 1175.62109375,
-        "p90": 1202.80078125
+        "median": 1182.2890625,
+        "p10": 1178.546875,
+        "p90": 1310.546875
       },
       "repeats": 101,
       "calls_per_repeat": 256,
@@ -6805,12 +6806,12 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 3525.666666666667,
-        "p10": 3512.2020202020203,
-        "p90": 3605.6363636363635
+        "median": 3529.205607476635,
+        "p10": 3501.560747663552,
+        "p90": 3893.6915887850473
       },
       "repeats": 101,
-      "calls_per_repeat": 99,
+      "calls_per_repeat": 107,
       "checked_against_reference": 1.3919999304397436e-15
     },
     {
@@ -6823,12 +6824,12 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 3340.866666666667,
-        "p10": 3325.0,
-        "p90": 3439.285714285714
+        "median": 3331.99358974359,
+        "p10": 3298.878205128205,
+        "p90": 3646.6346153846157
       },
       "repeats": 101,
-      "calls_per_repeat": 105,
+      "calls_per_repeat": 156,
       "checked_against_reference": 1.3919999304397436e-15
     },
     {
@@ -6841,12 +6842,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 6818.6274509803925,
-        "p10": 6806.372549019608,
-        "p90": 6978.745098039216
+        "median": 6891.654545454545,
+        "p10": 6847.727272727273,
+        "p90": 7434.854545454546
       },
       "repeats": 101,
-      "calls_per_repeat": 51,
+      "calls_per_repeat": 55,
       "checked_against_reference": 2.1296841338106715e-15
     },
     {
@@ -6859,12 +6860,12 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 76158.4,
-        "p10": 76100.0,
-        "p90": 80825.0
+        "median": 75750.0,
+        "p10": 75125.0,
+        "p90": 85343.75
       },
       "repeats": 101,
-      "calls_per_repeat": 5,
+      "calls_per_repeat": 4,
       "checked_against_reference": 2.1296841338106715e-15
     },
     {
@@ -6877,9 +6878,9 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 22661.066666666666,
-        "p10": 22402.73333333333,
-        "p90": 23330.533333333333
+        "median": 22586.13333333333,
+        "p10": 22372.2,
+        "p90": 25263.86666666667
       },
       "repeats": 101,
       "calls_per_repeat": 15,
@@ -6895,12 +6896,12 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 24595.214285714286,
-        "p10": 24514.857142857145,
-        "p90": 25038.714285714286
+        "median": 24536.133333333335,
+        "p10": 24433.333333333336,
+        "p90": 26686.133333333335
       },
       "repeats": 101,
-      "calls_per_repeat": 14,
+      "calls_per_repeat": 15,
       "checked_against_reference": 2.1296841338106715e-15
     },
     {
@@ -6913,12 +6914,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 251.43781452192667,
-        "p10": 250.9281092739037,
-        "p90": 259.55499640546367
+        "median": 252.55852601156064,
+        "p10": 251.41546242774567,
+        "p90": 275.1387283236994
       },
       "repeats": 101,
-      "calls_per_repeat": 1391,
+      "calls_per_repeat": 1384,
       "checked_against_reference": 1.1947686835391384e-15
     },
     {
@@ -6931,12 +6932,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 198.6597444089457,
-        "p10": 198.1272630457934,
-        "p90": 207.15708200212993
+        "median": 198.77376526818907,
+        "p10": 197.60116834838024,
+        "p90": 216.8082846521508
       },
       "repeats": 101,
-      "calls_per_repeat": 1878,
+      "calls_per_repeat": 1883,
       "checked_against_reference": 1.1947686835391384e-15
     },
     {
@@ -6949,12 +6950,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 496.1479374110953,
-        "p10": 495.13940256045515,
-        "p90": 508.6543385490754
+        "median": 499.8111782477341,
+        "p10": 498.04833836858006,
+        "p90": 547.3942598187311
       },
       "repeats": 101,
-      "calls_per_repeat": 703,
+      "calls_per_repeat": 662,
       "checked_against_reference": 1.1947686835391384e-15
     },
     {
@@ -6967,12 +6968,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 362.9655891553702,
-        "p10": 360.3138686131387,
-        "p90": 376.6944734098019
+        "median": 362.9032258064516,
+        "p10": 358.560794044665,
+        "p90": 391.439205955335
       },
       "repeats": 101,
-      "calls_per_repeat": 959,
+      "calls_per_repeat": 806,
       "checked_against_reference": 1.1947686835391384e-15
     },
     {
@@ -6985,12 +6986,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 2414.3541666666665,
-        "p10": 2406.5416666666665,
-        "p90": 2488.7152777777783
+        "median": 2413.551020408163,
+        "p10": 2401.9319727891157,
+        "p90": 2573.4149659863947
       },
       "repeats": 101,
-      "calls_per_repeat": 144,
+      "calls_per_repeat": 147,
       "checked_against_reference": 1.5841856181240154e-15
     },
     {
@@ -7003,9 +7004,9 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 13791.6875,
-        "p10": 13760.40625,
-        "p90": 14235.65625
+        "median": 13846.34375,
+        "p10": 13785.15625,
+        "p90": 14837.25
       },
       "repeats": 101,
       "calls_per_repeat": 32,
@@ -7021,9 +7022,9 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 13514.3125,
-        "p10": 13483.0625,
-        "p90": 14096.375
+        "median": 13588.53125,
+        "p10": 13485.65625,
+        "p90": 14976.5625
       },
       "repeats": 101,
       "calls_per_repeat": 32,
@@ -7039,9 +7040,9 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 28750.0,
-        "p10": 28693.181818181816,
-        "p90": 29246.181818181816
+        "median": 29284.090909090908,
+        "p10": 29212.18181818182,
+        "p90": 31795.454545454548
       },
       "repeats": 101,
       "calls_per_repeat": 11,
@@ -7057,9 +7058,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 331959.0,
-        "p10": 330000.0,
-        "p90": 337583.0
+        "median": 329375.0,
+        "p10": 326375.0,
+        "p90": 360583.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -7075,9 +7076,9 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 99968.75,
-        "p10": 99875.0,
-        "p90": 102927.25
+        "median": 99864.5,
+        "p10": 99635.25,
+        "p90": 110593.75
       },
       "repeats": 101,
       "calls_per_repeat": 4,
@@ -7093,9 +7094,9 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 105750.0,
-        "p10": 105447.75,
-        "p90": 108406.25
+        "median": 106385.5,
+        "p10": 105739.5,
+        "p90": 114104.25
       },
       "repeats": 101,
       "calls_per_repeat": 4,
@@ -7111,9 +7112,9 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 693.765625,
+        "median": 694.416015625,
         "p10": 691.080078125,
-        "p90": 753.01171875
+        "p90": 761.068359375
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -7129,9 +7130,9 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 1145.5078125,
-        "p10": 1136.5546875,
-        "p90": 1249.51171875
+        "median": 1145.01953125,
+        "p10": 1134.765625,
+        "p90": 1261.8828125
       },
       "repeats": 101,
       "calls_per_repeat": 256,
@@ -7147,12 +7148,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 1583.9041095890411,
-        "p10": 1572.488584474886,
-        "p90": 1761.9863013698628
+        "median": 1593.1490384615386,
+        "p10": 1577.5240384615386,
+        "p90": 1777.2403846153845
       },
       "repeats": 101,
-      "calls_per_repeat": 219,
+      "calls_per_repeat": 208,
       "checked_against_reference": 1.2829005360306453e-15
     },
     {
@@ -7165,12 +7166,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 1584.0859728506787,
-        "p10": 1572.212669683258,
-        "p90": 1741.5158371040725
+        "median": 1577.4336283185842,
+        "p10": 1568.0309734513273,
+        "p90": 1732.4823008849557
       },
       "repeats": 101,
-      "calls_per_repeat": 221,
+      "calls_per_repeat": 226,
       "checked_against_reference": 1.2829005360306453e-15
     },
     {
@@ -7183,9 +7184,9 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 18151.0625,
-        "p10": 17911.4375,
-        "p90": 19526.0
+        "median": 18072.9375,
+        "p10": 17890.625,
+        "p90": 20242.1875
       },
       "repeats": 101,
       "calls_per_repeat": 16,
@@ -7201,9 +7202,9 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 73866.6,
-        "p10": 73583.40000000001,
-        "p90": 80825.0
+        "median": 74399.99999999999,
+        "p10": 74133.4,
+        "p90": 80591.6
       },
       "repeats": 101,
       "calls_per_repeat": 5,
@@ -7219,9 +7220,9 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 74675.0,
-        "p10": 74441.6,
-        "p90": 81425.0
+        "median": 74841.8,
+        "p10": 74416.8,
+        "p90": 81258.2
       },
       "repeats": 101,
       "calls_per_repeat": 5,
@@ -7237,9 +7238,9 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 191958.5,
-        "p10": 190583.0,
-        "p90": 206271.0
+        "median": 193271.0,
+        "p10": 190292.0,
+        "p90": 211271.0
       },
       "repeats": 101,
       "calls_per_repeat": 2,
@@ -7255,9 +7256,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 2674250.0,
-        "p10": 2593917.0,
-        "p90": 3020667.0
+        "median": 2697792.0,
+        "p10": 2549750.0,
+        "p90": 2921208.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -7273,9 +7274,9 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 646083.0,
-        "p10": 642584.0,
-        "p90": 686541.0
+        "median": 652709.0,
+        "p10": 643125.0,
+        "p90": 713167.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -7291,9 +7292,9 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 693083.0,
-        "p10": 688708.0,
-        "p90": 758125.0
+        "median": 701458.0,
+        "p10": 690333.0,
+        "p90": 780459.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -7309,12 +7310,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 16.54831013916501,
-        "p10": 16.290372053393924,
-        "p90": 16.9435955694405
+        "median": 16.480559690384045,
+        "p10": 16.145698124441797,
+        "p90": 18.130395951175945
       },
       "repeats": 101,
-      "calls_per_repeat": 17605,
+      "calls_per_repeat": 16795,
       "checked_against_reference": 6.233747021290579e-16
     },
     {
@@ -7327,12 +7328,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 14.419121151463159,
-        "p10": 14.363502049375656,
-        "p90": 14.625631493661233
+        "median": 14.537420903338427,
+        "p10": 14.33738817368536,
+        "p90": 16.396683395156014
       },
       "repeats": 101,
-      "calls_per_repeat": 20982,
+      "calls_per_repeat": 18332,
       "checked_against_reference": 6.233747021290579e-16
     },
     {
@@ -7345,12 +7346,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 22.627318199307425,
-        "p10": 22.56952674105425,
-        "p90": 23.162754905732974
+        "median": 23.21618224666143,
+        "p10": 22.797172034564024,
+        "p90": 26.00816967792616
       },
       "repeats": 101,
-      "calls_per_repeat": 12995,
+      "calls_per_repeat": 12730,
       "checked_against_reference": 8.437811384899228e-16
     },
     {
@@ -7363,12 +7364,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 21.445101586418037,
-        "p10": 21.16386028388533,
-        "p90": 22.34671583634846
+        "median": 21.630014047135944,
+        "p10": 21.246293116903384,
+        "p90": 24.22803184017481
       },
       "repeats": 101,
-      "calls_per_repeat": 14372,
+      "calls_per_repeat": 12814,
       "checked_against_reference": 8.437811384899228e-16
     },
     {
@@ -7381,12 +7382,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 244.81244947453519,
-        "p10": 243.3977364591754,
-        "p90": 249.62894098625708
+        "median": 245.56124161073828,
+        "p10": 242.97399328859063,
+        "p90": 268.24664429530196
       },
       "repeats": 101,
-      "calls_per_repeat": 1237,
+      "calls_per_repeat": 1192,
       "checked_against_reference": 9.9681793306514e-16
     },
     {
@@ -7399,12 +7400,12 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 1354.6122994652405,
-        "p10": 1350.8235294117649,
-        "p90": 1415.6631016042782
+        "median": 1362.436507936508,
+        "p10": 1354.9960317460318,
+        "p90": 1491.734126984127
       },
       "repeats": 101,
-      "calls_per_repeat": 374,
+      "calls_per_repeat": 252,
       "checked_against_reference": 1.1479471478726306e-15
     },
     {
@@ -7417,12 +7418,12 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 1357.5775862068967,
-        "p10": 1355.0646551724137,
-        "p90": 1383.6206896551723
+        "median": 1359.9246231155778,
+        "p10": 1354.4773869346734,
+        "p90": 1514.0251256281408
       },
       "repeats": 101,
-      "calls_per_repeat": 232,
+      "calls_per_repeat": 199,
       "checked_against_reference": 1.1479471478726306e-15
     },
     {
@@ -7435,12 +7436,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 2886.6822429906542,
-        "p10": 2881.233644859813,
-        "p90": 2948.598130841122
+        "median": 2913.9456521739135,
+        "p10": 2897.1956521739125,
+        "p90": 3255.8913043478265
       },
       "repeats": 101,
-      "calls_per_repeat": 107,
+      "calls_per_repeat": 92,
       "checked_against_reference": 3.81619288094818e-15
     },
     {
@@ -7453,9 +7454,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 29744.75,
-        "p10": 29697.875,
-        "p90": 30463.625
+        "median": 29692.75,
+        "p10": 29552.125,
+        "p90": 33140.625
       },
       "repeats": 101,
       "calls_per_repeat": 8,
@@ -7471,12 +7472,12 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 4310.985507246377,
-        "p10": 4297.101449275362,
-        "p90": 4367.144927536231
+        "median": 4309.234375,
+        "p10": 4280.59375,
+        "p90": 4823.578125
       },
       "repeats": 101,
-      "calls_per_repeat": 69,
+      "calls_per_repeat": 64,
       "checked_against_reference": 3.060870739774437e-15
     },
     {
@@ -7489,12 +7490,12 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 5529.228070175439,
-        "p10": 5514.631578947368,
-        "p90": 5649.859649122806
+        "median": 5830.923076923077,
+        "p10": 5774.038461538462,
+        "p90": 6652.25
       },
       "repeats": 101,
-      "calls_per_repeat": 57,
+      "calls_per_repeat": 52,
       "checked_against_reference": 3.060870739774437e-15
     },
     {
@@ -7507,9 +7508,9 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 63.0391845703125,
-        "p10": 62.6170654296875,
-        "p90": 65.2872314453125
+        "median": 63.2171630859375,
+        "p10": 62.35766601562501,
+        "p90": 70.6431884765625
       },
       "repeats": 101,
       "calls_per_repeat": 8192,
@@ -7525,9 +7526,9 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 49.03662109375,
-        "p10": 48.929931640625,
-        "p90": 50.08447265625
+        "median": 49.102783203125,
+        "p10": 48.894287109375,
+        "p90": 53.3192138671875
       },
       "repeats": 101,
       "calls_per_repeat": 8192,
@@ -7543,12 +7544,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 251.82614942528735,
-        "p10": 250.17959770114942,
-        "p90": 258.2011494252874
+        "median": 252.82592313489073,
+        "p10": 250.7219291635267,
+        "p90": 281.14770158251696
       },
       "repeats": 101,
-      "calls_per_repeat": 1392,
+      "calls_per_repeat": 1327,
       "checked_against_reference": 8.165305856522915e-16
     },
     {
@@ -7561,12 +7562,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 244.35426958362737,
-        "p10": 242.09033168666198,
-        "p90": 252.79322512350035
+        "median": 244.31022408963585,
+        "p10": 242.35504201680675,
+        "p90": 268.5861344537815
       },
       "repeats": 101,
-      "calls_per_repeat": 1417,
+      "calls_per_repeat": 1428,
       "checked_against_reference": 8.165305856522915e-16
     },
     {
@@ -7579,9 +7580,9 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 1241.2109375,
-        "p10": 1238.93359375,
-        "p90": 1262.6953125
+        "median": 1247.8828125,
+        "p10": 1243.4921875,
+        "p90": 1328.28515625
       },
       "repeats": 101,
       "calls_per_repeat": 256,
@@ -7597,9 +7598,9 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 9852.94117647059,
-        "p10": 9835.764705882351,
-        "p90": 10104.176470588236
+        "median": 9943.64705882353,
+        "p10": 9829.676470588236,
+        "p90": 11613.970588235294
       },
       "repeats": 101,
       "calls_per_repeat": 34,
@@ -7615,12 +7616,12 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 9921.727272727272,
-        "p10": 9897.727272727272,
-        "p90": 10101.0
+        "median": 10163.0,
+        "p10": 9916.676470588234,
+        "p90": 11366.411764705881
       },
       "repeats": 101,
-      "calls_per_repeat": 33,
+      "calls_per_repeat": 34,
       "checked_against_reference": 1.1236240878206465e-15
     },
     {
@@ -7633,12 +7634,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 19573.73076923077,
-        "p10": 19399.038461538465,
-        "p90": 20706.73076923077
+        "median": 19799.227272727276,
+        "p10": 19477.272727272728,
+        "p90": 22191.272727272728
       },
       "repeats": 101,
-      "calls_per_repeat": 26,
+      "calls_per_repeat": 22,
       "checked_against_reference": 3.992214218310651e-15
     },
     {
@@ -7651,12 +7652,12 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 248645.49999999997,
-        "p10": 247312.49999999997,
-        "p90": 255812.50000000003
+        "median": 252500.0,
+        "p10": 250209.0,
+        "p90": 287000.0
       },
       "repeats": 101,
-      "calls_per_repeat": 2,
+      "calls_per_repeat": 1,
       "checked_against_reference": 2.246995793277699e-15
     },
     {
@@ -7669,9 +7670,9 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 35842.66666666667,
-        "p10": 35703.666666666664,
-        "p90": 36870.44444444444
+        "median": 35856.555555555555,
+        "p10": 35652.777777777774,
+        "p90": 39152.77777777778
       },
       "repeats": 101,
       "calls_per_repeat": 9,
@@ -7687,12 +7688,12 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 38244.75,
-        "p10": 37947.875,
-        "p90": 40661.375
+        "median": 38416.666666666664,
+        "p10": 38023.11111111111,
+        "p90": 41791.66666666667
       },
       "repeats": 101,
-      "calls_per_repeat": 8,
+      "calls_per_repeat": 9,
       "checked_against_reference": 2.940474057925072e-15
     },
     {
@@ -7705,12 +7706,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 89.34712881531298,
-        "p10": 89.01319192964303,
-        "p90": 91.90144852560785
+        "median": 89.87420718816068,
+        "p10": 89.19133192389008,
+        "p90": 98.35280126849895
       },
       "repeats": 101,
-      "calls_per_repeat": 3866,
+      "calls_per_repeat": 3784,
       "checked_against_reference": 6.484742647846939e-16
     },
     {
@@ -7723,12 +7724,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 287.2765432098766,
-        "p10": 286.79670781893003,
-        "p90": 290.6716049382716
+        "median": 286.1728515625,
+        "p10": 285.5224609375,
+        "p90": 314.005859375
       },
       "repeats": 101,
-      "calls_per_repeat": 1215,
+      "calls_per_repeat": 1024,
       "checked_against_reference": 6.484742647846939e-16
     },
     {
@@ -7741,9 +7742,9 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 706.54296875,
-        "p10": 703.533203125,
-        "p90": 742.025390625
+        "median": 710.205078125,
+        "p10": 705.16015625,
+        "p90": 774.822265625
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -7759,9 +7760,9 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 732.013671875,
-        "p10": 725.994140625,
-        "p90": 743.65234375
+        "median": 733.8046875,
+        "p10": 728.107421875,
+        "p90": 792.888671875
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -7777,9 +7778,9 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 7326.395833333333,
-        "p10": 7302.958333333333,
-        "p90": 7435.770833333333
+        "median": 7298.604166666667,
+        "p10": 7256.0625,
+        "p90": 7917.541666666667
       },
       "repeats": 101,
       "calls_per_repeat": 48,
@@ -7795,9 +7796,9 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 36017.857142857145,
-        "p10": 35824.42857142857,
-        "p90": 38002.92857142857
+        "median": 36702.35714285714,
+        "p10": 35869.0,
+        "p90": 40708.357142857145
       },
       "repeats": 101,
       "calls_per_repeat": 14,
@@ -7813,12 +7814,12 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 38375.0,
-        "p10": 38264.928571428565,
-        "p90": 39994.00000000001
+        "median": 38583.28571428571,
+        "p10": 38303.571428571435,
+        "p90": 43892.857142857145
       },
       "repeats": 101,
-      "calls_per_repeat": 14,
+      "calls_per_repeat": 7,
       "checked_against_reference": 9.866463721776034e-16
     },
     {
@@ -7831,9 +7832,9 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 88062.5,
-        "p10": 87437.5,
-        "p90": 89989.5
+        "median": 87989.75,
+        "p10": 86510.5,
+        "p90": 94916.5
       },
       "repeats": 101,
       "calls_per_repeat": 4,
@@ -7849,9 +7850,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 1431375.0,
-        "p10": 1412208.0,
-        "p90": 1473041.0
+        "median": 1479667.0,
+        "p10": 1418125.0,
+        "p90": 1550834.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -7867,9 +7868,9 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 139944.3333333333,
-        "p10": 139639.0,
-        "p90": 142875.00000000003
+        "median": 140750.0,
+        "p10": 140083.33333333334,
+        "p90": 155347.33333333334
       },
       "repeats": 101,
       "calls_per_repeat": 3,
@@ -7885,9 +7886,9 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 175792.0,
-        "p10": 174500.0,
-        "p90": 179833.5
+        "median": 177146.0,
+        "p10": 175500.0,
+        "p90": 196771.0
       },
       "repeats": 101,
       "calls_per_repeat": 2,
@@ -7903,12 +7904,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 15.04046665805674,
-        "p10": 15.038658573335056,
-        "p90": 15.460200611304835
+        "median": 15.048209906817066,
+        "p10": 15.040068661108387,
+        "p90": 16.354046101029915
       },
       "repeats": 101,
-      "calls_per_repeat": 23229,
+      "calls_per_repeat": 20390,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -7921,12 +7922,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 11.575774473358114,
-        "p10": 11.574504337050804,
-        "p90": 11.802973977695167
+        "median": 11.585232252410167,
+        "p10": 11.575080338884021,
+        "p90": 12.683805628590905
       },
       "repeats": 101,
-      "calls_per_repeat": 32280,
+      "calls_per_repeat": 41076,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -7939,12 +7940,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 32.17422477146442,
-        "p10": 32.03602796200036,
-        "p90": 32.60745653342893
+        "median": 32.40923441199684,
+        "p10": 32.063930544593525,
+        "p90": 35.7429952644041
       },
       "repeats": 101,
-      "calls_per_repeat": 11158,
+      "calls_per_repeat": 10136,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -7957,12 +7958,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 34.34792521659826,
-        "p10": 34.24149566803465,
-        "p90": 35.00528955768354
+        "median": 34.25958062183659,
+        "p10": 34.18210928623076,
+        "p90": 37.3626691457494
       },
       "repeats": 101,
-      "calls_per_repeat": 10965,
+      "calls_per_repeat": 9681,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -7975,12 +7976,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 189.9358346927678,
-        "p10": 189.32354540511147,
-        "p90": 192.8357803153888
+        "median": 189.93598954931417,
+        "p10": 189.09209666884388,
+        "p90": 199.73350751143045
       },
       "repeats": 101,
-      "calls_per_repeat": 1839,
+      "calls_per_repeat": 1531,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -7993,12 +7994,12 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 1033.447265625,
-        "p10": 1029.62109375,
-        "p90": 1074.462890625
+        "median": 1032.87890625,
+        "p10": 1027.5078125,
+        "p90": 1156.90234375
       },
       "repeats": 101,
-      "calls_per_repeat": 512,
+      "calls_per_repeat": 256,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -8011,12 +8012,12 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 1030.2734375,
-        "p10": 1027.34375,
-        "p90": 1050.375
+        "median": 1035.48046875,
+        "p10": 1030.76171875,
+        "p90": 1127.1171875
       },
       "repeats": 101,
-      "calls_per_repeat": 512,
+      "calls_per_repeat": 256,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -8029,12 +8030,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 1661.3095238095239,
-        "p10": 1660.7142857142856,
-        "p90": 1697.4190476190474
+        "median": 1669.491525423729,
+        "p10": 1668.0790960451977,
+        "p90": 1836.864406779661
       },
       "repeats": 101,
-      "calls_per_repeat": 210,
+      "calls_per_repeat": 177,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -8047,12 +8048,12 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 19308.035714285714,
-        "p10": 19287.178571428572,
-        "p90": 19852.678571428572
+        "median": 19621.76923076923,
+        "p10": 19217.961538461535,
+        "p90": 21588.153846153848
       },
       "repeats": 101,
-      "calls_per_repeat": 28,
+      "calls_per_repeat": 26,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -8065,12 +8066,12 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 1829.4871794871797,
-        "p10": 1827.779487179487,
-        "p90": 1862.820512820513
+        "median": 1826.3908045977012,
+        "p10": 1804.83908045977,
+        "p90": 1969.3505747126437
       },
       "repeats": 101,
-      "calls_per_repeat": 195,
+      "calls_per_repeat": 174,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -8083,12 +8084,12 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 3636.908163265306,
-        "p10": 3608.8469387755104,
-        "p90": 3708.326530612245
+        "median": 3650.7528089887637,
+        "p10": 3613.7640449438204,
+        "p90": 3896.539325842697
       },
       "repeats": 101,
-      "calls_per_repeat": 98,
+      "calls_per_repeat": 89,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -8101,12 +8102,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 40.71528424976701,
-        "p10": 40.71039142590866,
-        "p90": 42.99172879776328
+        "median": 40.73018458197612,
+        "p10": 40.71205211726384,
+        "p90": 45.56188925081433
       },
       "repeats": 101,
-      "calls_per_repeat": 8584,
+      "calls_per_repeat": 9210,
       "checked_against_reference": 2.489600459239453e-16
     },
     {
@@ -8119,12 +8120,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 36.740523067881284,
-        "p10": 36.736409050837494,
-        "p90": 37.60162601626016
+        "median": 36.70550826729283,
+        "p10": 36.689169357205756,
+        "p90": 40.57411212210156
       },
       "repeats": 101,
-      "calls_per_repeat": 10209,
+      "calls_per_repeat": 10221,
       "checked_against_reference": 2.489600459239453e-16
     },
     {
@@ -8137,12 +8138,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 153.53557398515932,
-        "p10": 153.28109995635094,
-        "p90": 155.90004364906153
+        "median": 153.9798534798535,
+        "p10": 153.7129120879121,
+        "p90": 167.23901098901098
       },
       "repeats": 101,
-      "calls_per_repeat": 2291,
+      "calls_per_repeat": 2184,
       "checked_against_reference": 2.489600459239453e-16
     },
     {
@@ -8155,12 +8156,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 158.4281179138322,
-        "p10": 158.18231292517007,
-        "p90": 161.7156462585034
+        "median": 158.81680381117366,
+        "p10": 158.18536162841056,
+        "p90": 173.09051537462105
       },
       "repeats": 101,
-      "calls_per_repeat": 2205,
+      "calls_per_repeat": 2309,
       "checked_against_reference": 2.489600459239453e-16
     },
     {
@@ -8173,12 +8174,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 579.1937086092715,
-        "p10": 578.7102649006622,
-        "p90": 615.6192052980132
+        "median": 580.0638686131388,
+        "p10": 579.3029197080292,
+        "p90": 639.9032846715329
       },
       "repeats": 101,
-      "calls_per_repeat": 604,
+      "calls_per_repeat": 548,
       "checked_against_reference": 2.6712262849673523e-16
     },
     {
@@ -8191,12 +8192,12 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 4720.5599999999995,
-        "p10": 4710.56,
-        "p90": 4807.7733333333335
+        "median": 4728.618421052632,
+        "p10": 4696.276315789473,
+        "p90": 5143.644736842106
       },
       "repeats": 101,
-      "calls_per_repeat": 75,
+      "calls_per_repeat": 76,
       "checked_against_reference": 2.9799644741495666e-16
     },
     {
@@ -8209,12 +8210,12 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 4677.786666666667,
-        "p10": 4656.106666666667,
-        "p90": 4757.773333333333
+        "median": 4603.395061728395,
+        "p10": 4572.530864197531,
+        "p90": 5153.283950617283
       },
       "repeats": 101,
-      "calls_per_repeat": 75,
+      "calls_per_repeat": 81,
       "checked_against_reference": 2.9799644741495666e-16
     },
     {
@@ -8227,12 +8228,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 8266.02564102564,
-        "p10": 8260.666666666666,
-        "p90": 8420.948717948719
+        "median": 8287.13043478261,
+        "p10": 8262.67391304348,
+        "p90": 9039.847826086958
       },
       "repeats": 101,
-      "calls_per_repeat": 39,
+      "calls_per_repeat": 46,
       "checked_against_reference": 2.6712262849673523e-16
     },
     {
@@ -8245,9 +8246,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 97520.75,
-        "p10": 96812.5,
-        "p90": 99781.25
+        "median": 97395.75,
+        "p10": 95864.5,
+        "p90": 108166.75
       },
       "repeats": 101,
       "calls_per_repeat": 4,
@@ -8263,12 +8264,12 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 8253.860465116279,
-        "p10": 8223.837209302326,
-        "p90": 8387.581395348838
+        "median": 8256.249999999998,
+        "p10": 8231.25,
+        "p90": 9054.175000000001
       },
       "repeats": 101,
-      "calls_per_repeat": 43,
+      "calls_per_repeat": 40,
       "checked_against_reference": 2.9799644741495666e-16
     },
     {
@@ -8281,9 +8282,9 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 15110.65625,
-        "p10": 15045.59375,
-        "p90": 15601.5625
+        "median": 15259.125,
+        "p10": 15135.4375,
+        "p90": 16924.46875
       },
       "repeats": 101,
       "calls_per_repeat": 32,
@@ -8299,12 +8300,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 113.08934930398188,
-        "p10": 113.02201359663322,
-        "p90": 118.01262544512787
+        "median": 113.11571207430342,
+        "p10": 113.01934984520123,
+        "p90": 123.7906346749226
       },
       "repeats": 101,
-      "calls_per_repeat": 3089,
+      "calls_per_repeat": 2584,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -8317,12 +8318,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 279.0988112927192,
-        "p10": 277.9219910846954,
-        "p90": 286.09435364041605
+        "median": 277.8981748318924,
+        "p10": 276.9375600384246,
+        "p90": 293.7886647454371
       },
       "repeats": 101,
-      "calls_per_repeat": 1346,
+      "calls_per_repeat": 1041,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -8335,9 +8336,9 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 681.234375,
-        "p10": 678.302734375,
-        "p90": 704.99609375
+        "median": 682.861328125,
+        "p10": 679.1171875,
+        "p90": 744.7109375
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -8353,12 +8354,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 680.001808318264,
-        "p10": 678.3453887884268,
-        "p90": 703.6618444846292
+        "median": 682.046875,
+        "p10": 679.443359375,
+        "p90": 737.630859375
       },
       "repeats": 101,
-      "calls_per_repeat": 553,
+      "calls_per_repeat": 512,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -8371,12 +8372,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 5014.676056338028,
-        "p10": 4999.422535211268,
-        "p90": 5281.69014084507
+        "median": 5060.618181818181,
+        "p10": 5032.581818181818,
+        "p90": 5597.727272727272
       },
       "repeats": 101,
-      "calls_per_repeat": 71,
+      "calls_per_repeat": 55,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -8389,12 +8390,12 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 27444.416666666668,
-        "p10": 27357.666666666668,
-        "p90": 28295.16666666667
+        "median": 27404.2,
+        "p10": 27308.299999999996,
+        "p90": 30112.5
       },
       "repeats": 101,
-      "calls_per_repeat": 12,
+      "calls_per_repeat": 10,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -8407,9 +8408,9 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 26694.416666666668,
-        "p10": 26642.333333333332,
-        "p90": 27406.250000000004
+        "median": 26892.416666666668,
+        "p10": 26791.666666666668,
+        "p90": 29024.333333333332
       },
       "repeats": 101,
       "calls_per_repeat": 12,
@@ -8425,12 +8426,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 58937.49999999999,
-        "p10": 58701.49999999999,
-        "p90": 62007.00000000001
+        "median": 59016.600000000006,
+        "p10": 58700.0,
+        "p90": 65008.4
       },
       "repeats": 101,
-      "calls_per_repeat": 6,
+      "calls_per_repeat": 5,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -8443,9 +8444,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 863791.0,
-        "p10": 853750.0,
-        "p90": 896125.0
+        "median": 897209.0,
+        "p10": 856292.0,
+        "p90": 975708.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -8461,12 +8462,12 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 63791.666666666664,
-        "p10": 63701.5,
-        "p90": 67576.5
+        "median": 63975.0,
+        "p10": 63766.6,
+        "p90": 70141.59999999999
       },
       "repeats": 101,
-      "calls_per_repeat": 6,
+      "calls_per_repeat": 5,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -8479,12 +8480,12 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 98125.0,
-        "p10": 97958.25,
-        "p90": 102125.0
+        "median": 99069.66666666667,
+        "p10": 97958.33333333331,
+        "p90": 108430.33333333334
       },
       "repeats": 101,
-      "calls_per_repeat": 4,
+      "calls_per_repeat": 3,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -8497,12 +8498,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 131.6006904487917,
-        "p10": 130.89758342922897,
-        "p90": 133.82240122746452
+        "median": 131.66215199398042,
+        "p10": 130.43942814145973,
+        "p90": 150.0030097817908
       },
       "repeats": 101,
-      "calls_per_repeat": 2607,
+      "calls_per_repeat": 2658,
       "checked_against_reference": 1.0503256187096403e-15
     },
     {
@@ -8515,9 +8516,9 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 124.58172043010751,
-        "p10": 123.99964157706094,
-        "p90": 131.1078853046595
+        "median": 124.67168458781362,
+        "p10": 123.79032258064517,
+        "p90": 139.12759856630825
       },
       "repeats": 101,
       "calls_per_repeat": 2790,
@@ -8533,12 +8534,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 124.74615109201575,
-        "p10": 124.04511278195488,
-        "p90": 126.28284998209813
+        "median": 124.6863799283154,
+        "p10": 123.984229390681,
+        "p90": 139.78494623655914
       },
       "repeats": 101,
-      "calls_per_repeat": 2793,
+      "calls_per_repeat": 2790,
       "checked_against_reference": 1.0503256187096403e-15
     },
     {
@@ -8551,12 +8552,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 124.80642857142857,
-        "p10": 124.22607142857142,
-        "p90": 126.33928571428571
+        "median": 124.70064608758075,
+        "p10": 123.87832017229002,
+        "p90": 140.9278535534817
       },
       "repeats": 101,
-      "calls_per_repeat": 2800,
+      "calls_per_repeat": 2786,
       "checked_against_reference": 1.0503256187096403e-15
     },
     {
@@ -8569,9 +8570,9 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 796.712890625,
-        "p10": 783.853515625,
-        "p90": 820.3125
+        "median": 793.701171875,
+        "p10": 785.80859375,
+        "p90": 905.2734375
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -8587,12 +8588,12 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 2317.05298013245,
-        "p10": 2312.3576158940396,
-        "p90": 2437.364238410596
+        "median": 2324.44,
+        "p10": 2313.06,
+        "p90": 2617.78
       },
       "repeats": 101,
-      "calls_per_repeat": 151,
+      "calls_per_repeat": 150,
       "checked_against_reference": 1.3919999304397436e-15
     },
     {
@@ -8605,12 +8606,12 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 2253.267973856209,
-        "p10": 2247.8169934640523,
-        "p90": 2289.7581699346406
+        "median": 2261.554838709678,
+        "p10": 2256.1806451612906,
+        "p90": 2520.7032258064514
       },
       "repeats": 101,
-      "calls_per_repeat": 153,
+      "calls_per_repeat": 155,
       "checked_against_reference": 1.3919999304397436e-15
     },
     {
@@ -8623,12 +8624,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 7039.159999999999,
-        "p10": 6985.84,
-        "p90": 7163.34
+        "median": 7233.857142857143,
+        "p10": 7148.816326530612,
+        "p90": 8068.040816326532
       },
       "repeats": 101,
-      "calls_per_repeat": 50,
+      "calls_per_repeat": 49,
       "checked_against_reference": 2.1296841338106715e-15
     },
     {
@@ -8641,9 +8642,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 67075.0,
-        "p10": 66983.40000000001,
-        "p90": 70949.99999999999
+        "median": 67525.0,
+        "p10": 67050.0,
+        "p90": 76750.0
       },
       "repeats": 101,
       "calls_per_repeat": 5,
@@ -8659,9 +8660,9 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 22438.866666666665,
-        "p10": 22347.266666666666,
-        "p90": 23625.0
+        "median": 22500.0,
+        "p10": 22325.0,
+        "p90": 25872.2
       },
       "repeats": 101,
       "calls_per_repeat": 15,
@@ -8677,12 +8678,12 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 23616.07142857143,
-        "p10": 23550.64285714286,
-        "p90": 24059.5
+        "median": 23902.8,
+        "p10": 23686.133333333335,
+        "p90": 27694.4
       },
       "repeats": 101,
-      "calls_per_repeat": 14,
+      "calls_per_repeat": 15,
       "checked_against_reference": 2.1296841338106715e-15
     },
     {
@@ -8695,12 +8696,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 253.2703488372093,
-        "p10": 252.9978197674419,
-        "p90": 268.8953488372093
+        "median": 252.69281045751632,
+        "p10": 252.14814814814812,
+        "p90": 286.6136528685548
       },
       "repeats": 101,
-      "calls_per_repeat": 1376,
+      "calls_per_repeat": 1377,
       "checked_against_reference": 1.1947686835391384e-15
     },
     {
@@ -8713,12 +8714,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 232.26494023904382,
-        "p10": 230.71580345285523,
-        "p90": 244.3831341301461
+        "median": 232.38153456998313,
+        "p10": 229.76391231028668,
+        "p90": 257.4654300168634
       },
       "repeats": 101,
-      "calls_per_repeat": 1506,
+      "calls_per_repeat": 2372,
       "checked_against_reference": 1.1947686835391384e-15
     },
     {
@@ -8731,12 +8732,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 234.08176943699732,
-        "p10": 233.60723860589815,
-        "p90": 240.11394101876675
+        "median": 234.53261600537996,
+        "p10": 232.76731674512442,
+        "p90": 263.3940820443847
       },
       "repeats": 101,
-      "calls_per_repeat": 1492,
+      "calls_per_repeat": 1487,
       "checked_against_reference": 1.1947686835391384e-15
     },
     {
@@ -8749,12 +8750,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 234.37173476222372,
-        "p10": 233.14400535833894,
-        "p90": 249.94440723375752
+        "median": 235.52188552188554,
+        "p10": 234.11919191919193,
+        "p90": 263.77710437710437
       },
       "repeats": 101,
-      "calls_per_repeat": 1493,
+      "calls_per_repeat": 1485,
       "checked_against_reference": 1.1947686835391384e-15
     },
     {
@@ -8767,9 +8768,9 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 2264.7870967741933,
-        "p10": 2262.6387096774192,
-        "p90": 2342.2
+        "median": 2269.3548387096776,
+        "p10": 2256.7161290322583,
+        "p90": 2544.61935483871
       },
       "repeats": 101,
       "calls_per_repeat": 155,
@@ -8785,9 +8786,9 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 11709.625,
-        "p10": 11694.0,
-        "p90": 11911.4375
+        "median": 11757.8125,
+        "p10": 11677.09375,
+        "p90": 13479.15625
       },
       "repeats": 101,
       "calls_per_repeat": 32,
@@ -8803,9 +8804,9 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 11621.09375,
-        "p10": 11592.4375,
-        "p90": 11960.9375
+        "median": 11789.0625,
+        "p10": 11572.90625,
+        "p90": 13217.4375
       },
       "repeats": 101,
       "calls_per_repeat": 32,
@@ -8821,12 +8822,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 28742.454545454548,
-        "p10": 28712.090909090908,
-        "p90": 29928.090909090908
+        "median": 28934.0,
+        "p10": 28739.583333333336,
+        "p90": 32552.083333333332
       },
       "repeats": 101,
-      "calls_per_repeat": 11,
+      "calls_per_repeat": 12,
       "checked_against_reference": 2.2297697646051613e-15
     },
     {
@@ -8839,9 +8840,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 293167.0,
-        "p10": 291250.0,
-        "p90": 298666.0
+        "median": 300750.0,
+        "p10": 294125.0,
+        "p90": 344292.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -8857,9 +8858,9 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 99468.75,
-        "p10": 99250.0,
-        "p90": 104125.0
+        "median": 99614.5,
+        "p10": 99187.5,
+        "p90": 111979.0
       },
       "repeats": 101,
       "calls_per_repeat": 4,
@@ -8875,9 +8876,9 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 103323.0,
-        "p10": 103062.5,
-        "p90": 105750.0
+        "median": 104770.75,
+        "p10": 103572.75,
+        "p90": 118500.0
       },
       "repeats": 101,
       "calls_per_repeat": 4,
@@ -8893,9 +8894,9 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 752.44140625,
-        "p10": 748.943359375,
-        "p90": 835.125
+        "median": 754.802734375,
+        "p10": 748.12890625,
+        "p90": 807.861328125
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -8911,12 +8912,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 604.5240549828179,
-        "p10": 599.6563573883161,
-        "p90": 673.1099656357388
+        "median": 597.8434504792332,
+        "p10": 593.8498402555912,
+        "p90": 656.3498402555911
       },
       "repeats": 101,
-      "calls_per_repeat": 582,
+      "calls_per_repeat": 626,
       "checked_against_reference": 1.2829005360306453e-15
     },
     {
@@ -8929,9 +8930,9 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 800.2109375,
-        "p10": 794.7578125,
-        "p90": 877.44140625
+        "median": 798.177734375,
+        "p10": 790.689453125,
+        "p90": 882.73046875
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -8947,9 +8948,9 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 800.6171875,
-        "p10": 793.130859375,
-        "p90": 874.267578125
+        "median": 793.619140625,
+        "p10": 789.6328125,
+        "p90": 861.001953125
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -8965,9 +8966,9 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 18898.4375,
-        "p10": 18731.8125,
-        "p90": 20528.625
+        "median": 18773.4375,
+        "p10": 18619.75,
+        "p90": 20664.0625
       },
       "repeats": 101,
       "calls_per_repeat": 16,
@@ -8983,9 +8984,9 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 63666.666666666664,
-        "p10": 63312.5,
-        "p90": 71291.66666666667
+        "median": 63159.666666666664,
+        "p10": 63069.5,
+        "p90": 69333.33333333333
       },
       "repeats": 101,
       "calls_per_repeat": 6,
@@ -9001,9 +9002,9 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 64076.333333333336,
-        "p10": 63555.49999999999,
-        "p90": 70819.50000000001
+        "median": 63569.49999999999,
+        "p10": 63340.333333333336,
+        "p90": 69881.83333333333
       },
       "repeats": 101,
       "calls_per_repeat": 6,
@@ -9019,9 +9020,9 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 192416.5,
-        "p10": 189792.0,
-        "p90": 213354.0
+        "median": 190916.5,
+        "p10": 189583.0,
+        "p90": 204937.5
       },
       "repeats": 101,
       "calls_per_repeat": 2,
@@ -9037,9 +9038,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 2705750.0,
-        "p10": 2506125.0,
-        "p90": 3138167.0
+        "median": 2742458.0,
+        "p10": 2595584.0,
+        "p90": 2857584.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -9055,9 +9056,9 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 642458.0,
-        "p10": 639084.0,
-        "p90": 687917.0
+        "median": 645917.0,
+        "p10": 637708.0,
+        "p90": 682875.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -9073,9 +9074,9 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 682750.0,
-        "p10": 677292.0,
-        "p90": 739833.0
+        "median": 696458.0,
+        "p10": 676709.0,
+        "p90": 737625.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -9091,9 +9092,9 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 16.232104121475054,
-        "p10": 16.03842578246049,
-        "p90": 16.728274824029395
+        "median": 16.33352516711674,
+        "p10": 16.047633804063924,
+        "p90": 17.609942892558323
       },
       "repeats": 101,
       "calls_per_repeat": 22589,
@@ -9109,12 +9110,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 14.788864213197968,
-        "p10": 14.488182106598984,
-        "p90": 15.074754124365482
+        "median": 14.670843142731734,
+        "p10": 14.491281273692191,
+        "p90": 15.961055025737203
       },
       "repeats": 101,
-      "calls_per_repeat": 25216,
+      "calls_per_repeat": 25061,
       "checked_against_reference": 6.233747021290579e-16
     },
     {
@@ -9127,12 +9128,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 15.582970815559404,
-        "p10": 15.553068378595261,
-        "p90": 16.45761709676057
+        "median": 15.636029221283872,
+        "p10": 15.558364851562095,
+        "p90": 17.31345526138542
       },
       "repeats": 101,
-      "calls_per_repeat": 23677,
+      "calls_per_repeat": 19301,
       "checked_against_reference": 8.437811384899228e-16
     },
     {
@@ -9145,12 +9146,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 15.944785803291367,
-        "p10": 15.908993253985303,
-        "p90": 16.2276887380226
+        "median": 16.099168995440508,
+        "p10": 15.936792175319901,
+        "p90": 17.781401676717167
       },
       "repeats": 101,
-      "calls_per_repeat": 23273,
+      "calls_per_repeat": 27196,
       "checked_against_reference": 8.437811384899228e-16
     },
     {
@@ -9163,12 +9164,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 251.84811827956986,
-        "p10": 251.00806451612902,
-        "p90": 259.6606182795699
+        "median": 252.12008141112616,
+        "p10": 251.0461329715061,
+        "p90": 274.3100407055631
       },
       "repeats": 101,
-      "calls_per_repeat": 1488,
+      "calls_per_repeat": 1474,
       "checked_against_reference": 9.9681793306514e-16
     },
     {
@@ -9181,9 +9182,9 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 895.671875,
-        "p10": 894.369140625,
-        "p90": 907.064453125
+        "median": 897.298828125,
+        "p10": 894.9375,
+        "p90": 982.828125
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -9199,9 +9200,9 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 983.7226562500001,
-        "p10": 982.0156249999999,
-        "p90": 1019.693359375
+        "median": 986.408203125,
+        "p10": 980.3046875000001,
+        "p90": 1064.94140625
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -9217,12 +9218,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 2907.0538461538463,
-        "p10": 2905.7692307692305,
-        "p90": 2992.3076923076924
+        "median": 2964.566929133858,
+        "p10": 2950.787401574803,
+        "p90": 3207.0236220472443
       },
       "repeats": 101,
-      "calls_per_repeat": 130,
+      "calls_per_repeat": 127,
       "checked_against_reference": 3.81619288094818e-15
     },
     {
@@ -9235,12 +9236,12 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 27628.727272727272,
-        "p10": 27594.727272727276,
-        "p90": 27916.63636363636
+        "median": 27416.666666666664,
+        "p10": 27336.833333333336,
+        "p90": 29368.083333333336
       },
       "repeats": 101,
-      "calls_per_repeat": 11,
+      "calls_per_repeat": 12,
       "checked_against_reference": 1.9316645088184866e-15
     },
     {
@@ -9253,9 +9254,9 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 3423.481818181818,
-        "p10": 3415.1454545454544,
-        "p90": 3512.8818181818183
+        "median": 3426.1363636363635,
+        "p10": 3414.4,
+        "p90": 3685.2272727272725
       },
       "repeats": 101,
       "calls_per_repeat": 110,
@@ -9271,12 +9272,12 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 4459.321428571428,
-        "p10": 4409.714285714285,
-        "p90": 4527.77380952381
+        "median": 4449.301204819277,
+        "p10": 4426.710843373494,
+        "p90": 4946.78313253012
       },
       "repeats": 101,
-      "calls_per_repeat": 84,
+      "calls_per_repeat": 83,
       "checked_against_reference": 3.060870739774437e-15
     },
     {
@@ -9289,9 +9290,9 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 70.505859375,
-        "p10": 69.88525390625,
-        "p90": 72.021484375
+        "median": 70.343017578125,
+        "p10": 69.295166015625,
+        "p90": 80.413818359375
       },
       "repeats": 101,
       "calls_per_repeat": 4096,
@@ -9307,9 +9308,9 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 65.27197265625,
-        "p10": 64.7125244140625,
-        "p90": 66.2689208984375
+        "median": 65.1346435546875,
+        "p10": 64.544677734375,
+        "p90": 71.1619873046875
       },
       "repeats": 101,
       "calls_per_repeat": 8192,
@@ -9325,9 +9326,9 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 76.395751953125,
-        "p10": 75.78515625,
-        "p90": 77.40283203125
+        "median": 76.77197265625,
+        "p10": 75.98876953125,
+        "p90": 86.36474609375
       },
       "repeats": 101,
       "calls_per_repeat": 4096,
@@ -9343,12 +9344,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 86.88759015170356,
-        "p10": 86.17259388211889,
-        "p90": 89.09475254911713
+        "median": 87.015869140625,
+        "p10": 86.507080078125,
+        "p90": 97.15771484375
       },
       "repeats": 101,
-      "calls_per_repeat": 4021,
+      "calls_per_repeat": 4096,
       "checked_against_reference": 8.165305856522915e-16
     },
     {
@@ -9361,9 +9362,9 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 1337.73046875,
-        "p10": 1336.75,
-        "p90": 1381.18359375
+        "median": 1324.21875,
+        "p10": 1320.3125,
+        "p90": 1493.1640625
       },
       "repeats": 101,
       "calls_per_repeat": 256,
@@ -9379,12 +9380,12 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 10425.944444444445,
-        "p10": 10415.527777777777,
-        "p90": 10678.25
+        "median": 10440.09375,
+        "p10": 10411.4375,
+        "p90": 11817.71875
       },
       "repeats": 101,
-      "calls_per_repeat": 36,
+      "calls_per_repeat": 32,
       "checked_against_reference": 1.1236240878206465e-15
     },
     {
@@ -9397,9 +9398,9 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 8600.386363636364,
-        "p10": 8574.818181818182,
-        "p90": 8959.272727272726
+        "median": 8731.045454545456,
+        "p10": 8599.431818181818,
+        "p90": 9582.386363636364
       },
       "repeats": 101,
       "calls_per_repeat": 44,
@@ -9415,12 +9416,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 19536.100000000002,
-        "p10": 19350.0,
-        "p90": 21055.56666666667
+        "median": 19583.3,
+        "p10": 19441.7,
+        "p90": 21797.9
       },
       "repeats": 101,
-      "calls_per_repeat": 30,
+      "calls_per_repeat": 20,
       "checked_against_reference": 3.992214218310651e-15
     },
     {
@@ -9433,9 +9434,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 222250.0,
-        "p10": 220667.0,
-        "p90": 236479.0
+        "median": 225666.5,
+        "p10": 223833.0,
+        "p90": 248062.50000000003
       },
       "repeats": 101,
       "calls_per_repeat": 2,
@@ -9451,12 +9452,12 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 28893.909090909092,
-        "p10": 28746.18181818182,
-        "p90": 29893.909090909092
+        "median": 28945.799999999996,
+        "p10": 28800.000000000004,
+        "p90": 31691.6
       },
       "repeats": 101,
-      "calls_per_repeat": 11,
+      "calls_per_repeat": 10,
       "checked_against_reference": 2.940474057925072e-15
     },
     {
@@ -9469,12 +9470,12 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 30333.4,
-        "p10": 30075.000000000004,
-        "p90": 31029.199999999997
+        "median": 30628.416666666664,
+        "p10": 30274.250000000004,
+        "p90": 33704.916666666664
       },
       "repeats": 101,
-      "calls_per_repeat": 10,
+      "calls_per_repeat": 12,
       "checked_against_reference": 2.940474057925072e-15
     },
     {
@@ -9487,12 +9488,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 236.9918200408998,
-        "p10": 236.42399454669393,
-        "p90": 244.65985003408312
+        "median": 236.67192429022083,
+        "p10": 235.22586750788642,
+        "p90": 266.90283911671924
       },
       "repeats": 101,
-      "calls_per_repeat": 1467,
+      "calls_per_repeat": 1585,
       "checked_against_reference": 6.484742647846939e-16
     },
     {
@@ -9505,12 +9506,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 182.69230769230768,
-        "p10": 181.78519593613933,
-        "p90": 186.92549588776004
+        "median": 183.20657507360158,
+        "p10": 182.04121687929344,
+        "p90": 203.6516192345437
       },
       "repeats": 101,
-      "calls_per_repeat": 2067,
+      "calls_per_repeat": 2038,
       "checked_against_reference": 6.484742647846939e-16
     },
     {
@@ -9523,12 +9524,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 112.42529880478088,
-        "p10": 111.98273572377158,
-        "p90": 114.23738379814078
+        "median": 112.99511151848458,
+        "p10": 112.06568897036358,
+        "p90": 124.43996333638864
       },
       "repeats": 101,
-      "calls_per_repeat": 3012,
+      "calls_per_repeat": 3273,
       "checked_against_reference": 6.484742647846939e-16
     },
     {
@@ -9541,12 +9542,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 286.0566502463054,
-        "p10": 285.235632183908,
-        "p90": 290.1609195402299
+        "median": 285.38385376999236,
+        "p10": 283.7014470677837,
+        "p90": 315.5940594059406
       },
       "repeats": 101,
-      "calls_per_repeat": 1218,
+      "calls_per_repeat": 1313,
       "checked_against_reference": 6.484742647846939e-16
     },
     {
@@ -9559,12 +9560,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 7236.104166666667,
-        "p10": 7197.041666666667,
-        "p90": 7361.979166666667
+        "median": 7252.358490566037,
+        "p10": 7180.037735849057,
+        "p90": 8459.132075471698
       },
       "repeats": 101,
-      "calls_per_repeat": 48,
+      "calls_per_repeat": 53,
       "checked_against_reference": 1.1502575142985462e-15
     },
     {
@@ -9577,12 +9578,12 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 31862.500000000004,
-        "p10": 31795.899999999998,
-        "p90": 33358.299999999996
+        "median": 32000.0,
+        "p10": 31761.36363636364,
+        "p90": 36098.454545454544
       },
       "repeats": 101,
-      "calls_per_repeat": 10,
+      "calls_per_repeat": 11,
       "checked_against_reference": 9.866463721776034e-16
     },
     {
@@ -9595,9 +9596,9 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 33816.7,
-        "p10": 33754.100000000006,
-        "p90": 34383.3
+        "median": 34179.2,
+        "p10": 33775.0,
+        "p90": 38929.2
       },
       "repeats": 101,
       "calls_per_repeat": 10,
@@ -9613,9 +9614,9 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 90698.0,
-        "p10": 90187.5,
-        "p90": 92906.25
+        "median": 92114.5,
+        "p10": 90812.5,
+        "p90": 104364.5
       },
       "repeats": 101,
       "calls_per_repeat": 4,
@@ -9631,9 +9632,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 1355834.0,
-        "p10": 1317250.0,
-        "p90": 1403167.0
+        "median": 1392125.0,
+        "p10": 1328291.0,
+        "p90": 1520584.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -9649,9 +9650,9 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 141319.33333333334,
-        "p10": 140805.6666666667,
-        "p90": 146819.66666666666
+        "median": 141486.33333333334,
+        "p10": 140930.66666666666,
+        "p90": 157347.33333333334
       },
       "repeats": 101,
       "calls_per_repeat": 3,
@@ -9667,9 +9668,9 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 144194.33333333334,
-        "p10": 143861.33333333334,
-        "p90": 148639.0
+        "median": 144680.6666666667,
+        "p10": 142861.0,
+        "p90": 162235.99999999997
       },
       "repeats": 101,
       "calls_per_repeat": 3,
@@ -9685,12 +9686,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 17.99871097106846,
-        "p10": 17.995631624176454,
-        "p90": 18.255299341162992
+        "median": 17.999238308028232,
+        "p10": 17.753770375260245,
+        "p90": 19.194637688518764
       },
       "repeats": 101,
-      "calls_per_repeat": 13964,
+      "calls_per_repeat": 19693,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -9703,12 +9704,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 9.883605675285324,
-        "p10": 9.8812551329614,
-        "p90": 10.077114780096853
+        "median": 9.892614444502978,
+        "p10": 9.881657272296264,
+        "p90": 10.919875678238425
       },
       "repeats": 101,
-      "calls_per_repeat": 35311,
+      "calls_per_repeat": 37966,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -9721,12 +9722,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 15.453138125525019,
-        "p10": 15.450618024720992,
-        "p90": 15.820592823712952
+        "median": 15.455006807773238,
+        "p10": 15.449849403804102,
+        "p90": 17.146635309650538
       },
       "repeats": 101,
-      "calls_per_repeat": 16666,
+      "calls_per_repeat": 24237,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -9739,12 +9740,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 15.288111570950734,
-        "p10": 15.285730483587507,
-        "p90": 15.803050059527184
+        "median": 15.293937538273116,
+        "p10": 15.285446009389672,
+        "p90": 17.120840987956726
       },
       "repeats": 101,
-      "calls_per_repeat": 17639,
+      "calls_per_repeat": 24495,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -9757,12 +9758,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 201.16955835962148,
-        "p10": 200.97318611987382,
-        "p90": 204.12776025236593
+        "median": 201.5449438202247,
+        "p10": 201.2590511860175,
+        "p90": 221.80586766541822
       },
       "repeats": 101,
-      "calls_per_repeat": 1268,
+      "calls_per_repeat": 1602,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -9775,9 +9776,9 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 805.337890625,
-        "p10": 804.361328125,
-        "p90": 822.265625
+        "median": 806.802734375,
+        "p10": 805.58203125,
+        "p90": 890.13671875
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -9793,9 +9794,9 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 795.8984375,
-        "p10": 794.43359375,
-        "p90": 812.01171875
+        "median": 799.31640625,
+        "p10": 796.38671875,
+        "p90": 871.990234375
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -9811,12 +9812,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 1720.0805369127515,
-        "p10": 1719.2416107382553,
-        "p90": 1758.6711409395973
+        "median": 1755.644859813084,
+        "p10": 1743.3785046728972,
+        "p90": 1916.4719626168223
       },
       "repeats": 101,
-      "calls_per_repeat": 149,
+      "calls_per_repeat": 214,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -9829,12 +9830,12 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 16997.0,
-        "p10": 16907.785714285717,
-        "p90": 17568.428571428572
+        "median": 17338.53125,
+        "p10": 16963.53125,
+        "p90": 19006.5
       },
       "repeats": 101,
-      "calls_per_repeat": 14,
+      "calls_per_repeat": 32,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -9847,12 +9848,12 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 1856.94,
-        "p10": 1854.72,
-        "p90": 1880.2733333333335
+        "median": 1848.404255319149,
+        "p10": 1845.521276595745,
+        "p90": 2059.6170212765956
       },
       "repeats": 101,
-      "calls_per_repeat": 150,
+      "calls_per_repeat": 188,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -9865,12 +9866,12 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 3229.6707317073174,
-        "p10": 3184.451219512195,
-        "p90": 3297.2560975609754
+        "median": 3301.7766990291257,
+        "p10": 3220.0679611650485,
+        "p90": 3612.0485436893205
       },
       "repeats": 101,
-      "calls_per_repeat": 82,
+      "calls_per_repeat": 103,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -9883,12 +9884,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 41.0741654913023,
-        "p10": 41.06911142454161,
-        "p90": 43.312176774800186
+        "median": 41.08895417156287,
+        "p10": 41.06933019976498,
+        "p90": 44.47215041128084
       },
       "repeats": 101,
-      "calls_per_repeat": 8508,
+      "calls_per_repeat": 8510,
       "checked_against_reference": 2.489600459239453e-16
     },
     {
@@ -9901,12 +9902,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 35.64393476044852,
-        "p10": 35.631192660550454,
-        "p90": 36.8756371049949
+        "median": 35.66249602375146,
+        "p10": 35.63598770013784,
+        "p90": 39.174848902555404
       },
       "repeats": 101,
-      "calls_per_repeat": 9810,
+      "calls_per_repeat": 9431,
       "checked_against_reference": 2.489600459239453e-16
     },
     {
@@ -9919,12 +9920,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 37.91147018661811,
-        "p10": 37.9021392808375,
-        "p90": 38.6370050068275
+        "median": 37.88941839055562,
+        "p10": 37.85335210657424,
+        "p90": 40.65125094768764
       },
       "repeats": 101,
-      "calls_per_repeat": 8788,
+      "calls_per_repeat": 9233,
       "checked_against_reference": 2.489600459239453e-16
     },
     {
@@ -9937,12 +9938,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 36.98412698412698,
-        "p10": 36.979682539682535,
-        "p90": 37.7205291005291
+        "median": 36.99629551227773,
+        "p10": 36.98317104149026,
+        "p90": 40.2686282811177
       },
       "repeats": 101,
-      "calls_per_repeat": 9450,
+      "calls_per_repeat": 9448,
       "checked_against_reference": 2.489600459239453e-16
     },
     {
@@ -9955,9 +9956,9 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 659.5905660377358,
-        "p10": 659.0415094339622,
-        "p90": 677.6716981132075
+        "median": 661.556603773585,
+        "p10": 659.6698113207548,
+        "p90": 733.5698113207546
       },
       "repeats": 101,
       "calls_per_repeat": 530,
@@ -9973,9 +9974,9 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 3832.8804347826085,
-        "p10": 3825.630434782609,
-        "p90": 4008.608695652174
+        "median": 3823.369565217391,
+        "p10": 3814.771739130435,
+        "p90": 4184.782608695652
       },
       "repeats": 101,
       "calls_per_repeat": 92,
@@ -9991,12 +9992,12 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 3820.333333333333,
-        "p10": 3815.860215053763,
-        "p90": 3904.118279569893
+        "median": 3821.7341772151904,
+        "p10": 3810.645569620253,
+        "p90": 4184.06329113924
       },
       "repeats": 101,
-      "calls_per_repeat": 93,
+      "calls_per_repeat": 79,
       "checked_against_reference": 2.9799644741495666e-16
     },
     {
@@ -10009,9 +10010,9 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 8418.642857142857,
-        "p10": 8405.761904761905,
-        "p90": 8564.47619047619
+        "median": 8454.380952380952,
+        "p10": 8411.714285714286,
+        "p90": 9162.714285714286
       },
       "repeats": 101,
       "calls_per_repeat": 42,
@@ -10027,9 +10028,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 83437.5,
-        "p10": 82927.0,
-        "p90": 86250.0
+        "median": 84437.5,
+        "p10": 83177.25,
+        "p90": 92666.75
       },
       "repeats": 101,
       "calls_per_repeat": 4,
@@ -10045,12 +10046,12 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 8287.790697674418,
-        "p10": 8208.32558139535,
-        "p90": 8378.883720930233
+        "median": 8293.794871794871,
+        "p10": 8198.717948717947,
+        "p90": 9154.897435897436
       },
       "repeats": 101,
-      "calls_per_repeat": 43,
+      "calls_per_repeat": 39,
       "checked_against_reference": 2.9799644741495666e-16
     },
     {
@@ -10063,9 +10064,9 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 13014.34375,
-        "p10": 12960.9375,
-        "p90": 13316.40625
+        "median": 13135.40625,
+        "p10": 12958.34375,
+        "p90": 14477.875
       },
       "repeats": 101,
       "calls_per_repeat": 32,
@@ -10081,12 +10082,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 159.0746520455504,
-        "p10": 157.72163644032054,
-        "p90": 163.34542387178405
+        "median": 157.83793969849248,
+        "p10": 156.52889447236183,
+        "p90": 172.45938023450586
       },
       "repeats": 101,
-      "calls_per_repeat": 2371,
+      "calls_per_repeat": 2388,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -10099,12 +10100,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 105.12739032620922,
-        "p10": 105.0101237345332,
-        "p90": 108.39651293588301
+        "median": 105.42419948994049,
+        "p10": 105.01105128931708,
+        "p90": 114.91697364692548
       },
       "repeats": 101,
-      "calls_per_repeat": 3556,
+      "calls_per_repeat": 3529,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -10117,12 +10118,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 115.06163328197228,
-        "p10": 115.02311248073958,
-        "p90": 116.93651771956857
+        "median": 114.98707692307693,
+        "p10": 114.91015384615385,
+        "p90": 125.46153846153847
       },
       "repeats": 101,
-      "calls_per_repeat": 3245,
+      "calls_per_repeat": 3250,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -10135,12 +10136,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 112.82522522522521,
-        "p10": 112.75045045045046,
-        "p90": 115.52792792792793
+        "median": 112.86968576709798,
+        "p10": 112.7667898952557,
+        "p90": 122.71503388786198
       },
       "repeats": 101,
-      "calls_per_repeat": 3330,
+      "calls_per_repeat": 3246,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -10153,12 +10154,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 5224.527777777777,
-        "p10": 5195.027777777777,
-        "p90": 5307.875
+        "median": 5154.109589041096,
+        "p10": 5130.712328767124,
+        "p90": 5538.246575342466
       },
       "repeats": 101,
-      "calls_per_repeat": 72,
+      "calls_per_repeat": 73,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -10171,9 +10172,9 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 22908.8125,
-        "p10": 22885.375,
-        "p90": 23583.3125
+        "median": 22898.4375,
+        "p10": 22867.1875,
+        "p90": 24700.5
       },
       "repeats": 101,
       "calls_per_repeat": 16,
@@ -10189,12 +10190,12 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 22888.933333333334,
-        "p10": 22836.13333333333,
-        "p90": 23538.86666666667
+        "median": 22947.9375,
+        "p10": 22882.8125,
+        "p90": 24760.375
       },
       "repeats": 101,
-      "calls_per_repeat": 15,
+      "calls_per_repeat": 16,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -10207,9 +10208,9 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 59007.0,
-        "p10": 58777.66666666667,
-        "p90": 60909.666666666664
+        "median": 59368.0,
+        "p10": 58916.666666666664,
+        "p90": 64770.833333333336
       },
       "repeats": 101,
       "calls_per_repeat": 6,
@@ -10225,9 +10226,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 794250.0,
-        "p10": 778875.0,
-        "p90": 851292.0
+        "median": 836291.0,
+        "p10": 796833.0,
+        "p90": 890250.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -10243,9 +10244,9 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 64159.833333333336,
-        "p10": 64083.333333333336,
-        "p90": 67256.83333333334
+        "median": 64180.49999999999,
+        "p10": 64062.50000000001,
+        "p90": 71027.66666666666
       },
       "repeats": 101,
       "calls_per_repeat": 6,
@@ -10261,9 +10262,9 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 82016.59999999999,
-        "p10": 81816.6,
-        "p90": 83508.40000000001
+        "median": 82125.0,
+        "p10": 81741.59999999999,
+        "p90": 89391.6
       },
       "repeats": 101,
       "calls_per_repeat": 5,
@@ -10279,12 +10280,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 131.8574686431015,
-        "p10": 131.1448118586089,
-        "p90": 135.11972633979474
+        "median": 131.99681655391961,
+        "p10": 130.95224830879428,
+        "p90": 144.63151611619577
       },
       "repeats": 101,
-      "calls_per_repeat": 2631,
+      "calls_per_repeat": 2513,
       "checked_against_reference": 1.0503256187096403e-15
     },
     {
@@ -10297,12 +10298,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 187.32456140350874,
-        "p10": 186.71052631578948,
-        "p90": 195.02912280701756
+        "median": 187.4136740331492,
+        "p10": 186.69406077348066,
+        "p90": 193.37016574585633
       },
       "repeats": 101,
-      "calls_per_repeat": 2850,
+      "calls_per_repeat": 1448,
       "checked_against_reference": 1.0503256187096403e-15
     },
     {
@@ -10315,12 +10316,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 157.97529734675206,
-        "p10": 157.78453796889295,
-        "p90": 165.14181152790485
+        "median": 158.1503378378378,
+        "p10": 157.83361486486484,
+        "p90": 174.5498310810811
       },
       "repeats": 101,
-      "calls_per_repeat": 2186,
+      "calls_per_repeat": 2368,
       "checked_against_reference": 1.0503256187096403e-15
     },
     {
@@ -10333,12 +10334,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 158.21600727603456,
-        "p10": 157.76080036380174,
-        "p90": 163.6161891768986
+        "median": 157.9583683767872,
+        "p10": 157.48528174936922,
+        "p90": 171.97560975609758
       },
       "repeats": 101,
-      "calls_per_repeat": 2199,
+      "calls_per_repeat": 2378,
       "checked_against_reference": 1.0503256187096403e-15
     },
     {
@@ -10351,9 +10352,9 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 778.482421875,
-        "p10": 774.4140625,
-        "p90": 822.185546875
+        "median": 792.48046875,
+        "p10": 784.75,
+        "p90": 856.36328125
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -10369,12 +10370,12 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 2034.6820809248554,
-        "p10": 2028.9017341040465,
-        "p90": 2098.023121387283
+        "median": 2035.5029585798818,
+        "p10": 2026.8757396449705,
+        "p90": 2258.6331360946742
       },
       "repeats": 101,
-      "calls_per_repeat": 173,
+      "calls_per_repeat": 169,
       "checked_against_reference": 1.3919999304397436e-15
     },
     {
@@ -10387,12 +10388,12 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 2012.4482758620688,
-        "p10": 2008.1379310344826,
-        "p90": 2113.505747126437
+        "median": 2027.6162790697672,
+        "p10": 2010.4186046511625,
+        "p90": 2237.883720930233
       },
       "repeats": 101,
-      "calls_per_repeat": 174,
+      "calls_per_repeat": 172,
       "checked_against_reference": 1.3919999304397436e-15
     },
     {
@@ -10405,12 +10406,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 6647.4423076923085,
-        "p10": 6606.576923076923,
-        "p90": 6792.461538461538
+        "median": 6660.377358490566,
+        "p10": 6625.792452830188,
+        "p90": 7240.566037735849
       },
       "repeats": 101,
-      "calls_per_repeat": 52,
+      "calls_per_repeat": 53,
       "checked_against_reference": 2.1296841338106715e-15
     },
     {
@@ -10423,12 +10424,12 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 75187.5,
-        "p10": 75093.75,
-        "p90": 77697.75
+        "median": 75483.4,
+        "p10": 74925.0,
+        "p90": 82550.0
       },
       "repeats": 101,
-      "calls_per_repeat": 4,
+      "calls_per_repeat": 5,
       "checked_against_reference": 2.1296841338106715e-15
     },
     {
@@ -10441,12 +10442,12 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 22397.200000000004,
-        "p10": 22288.86666666667,
-        "p90": 22988.933333333338
+        "median": 22458.333333333332,
+        "p10": 22296.875,
+        "p90": 23975.666666666668
       },
       "repeats": 101,
-      "calls_per_repeat": 15,
+      "calls_per_repeat": 24,
       "checked_against_reference": 2.1296841338106715e-15
     },
     {
@@ -10459,9 +10460,9 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 24532.714285714283,
-        "p10": 24494.000000000004,
-        "p90": 24996.999999999996
+        "median": 24550.642857142855,
+        "p10": 24488.071428571428,
+        "p90": 27735.07142857143
       },
       "repeats": 101,
       "calls_per_repeat": 14,
@@ -10477,12 +10478,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 321.42857142857144,
-        "p10": 319.68923933209646,
-        "p90": 327.69016697588125
+        "median": 320.6589545844045,
+        "p10": 319.4447300771208,
+        "p90": 345.6512425021422
       },
       "repeats": 101,
-      "calls_per_repeat": 1078,
+      "calls_per_repeat": 1167,
       "checked_against_reference": 1.1947686835391384e-15
     },
     {
@@ -10495,12 +10496,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 300.0739549839229,
-        "p10": 299.50482315112544,
-        "p90": 316.0168810289389
+        "median": 300.3678714859438,
+        "p10": 299.8658634538152,
+        "p90": 327.91164658634534
       },
       "repeats": 101,
-      "calls_per_repeat": 1244,
+      "calls_per_repeat": 1245,
       "checked_against_reference": 1.1947686835391384e-15
     },
     {
@@ -10513,12 +10514,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 348.7006726457399,
-        "p10": 348.2343049327354,
-        "p90": 361.359865470852
+        "median": 347.9935185185185,
+        "p10": 347.2611111111111,
+        "p90": 393.09444444444443
       },
       "repeats": 101,
-      "calls_per_repeat": 892,
+      "calls_per_repeat": 1080,
       "checked_against_reference": 1.1947686835391384e-15
     },
     {
@@ -10531,12 +10532,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 232.59283819628646,
-        "p10": 230.41047745358088,
-        "p90": 239.3070291777188
+        "median": 231.92384519350813,
+        "p10": 229.99937578027465,
+        "p90": 250.62421972534332
       },
       "repeats": 101,
-      "calls_per_repeat": 1508,
+      "calls_per_repeat": 1602,
       "checked_against_reference": 1.1947686835391384e-15
     },
     {
@@ -10549,12 +10550,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 2071.3532934131736,
-        "p10": 2056.137724550898,
-        "p90": 2102.5449101796407
+        "median": 2081.221518987342,
+        "p10": 2071.727848101266,
+        "p90": 2227.0569620253164
       },
       "repeats": 101,
-      "calls_per_repeat": 167,
+      "calls_per_repeat": 158,
       "checked_against_reference": 1.5841856181240154e-15
     },
     {
@@ -10567,12 +10568,12 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 8958.333333333334,
-        "p10": 8932.692307692307,
-        "p90": 9211.538461538461
+        "median": 8958.31707317073,
+        "p10": 8924.78048780488,
+        "p90": 9822.146341463415
       },
       "repeats": 101,
-      "calls_per_repeat": 39,
+      "calls_per_repeat": 41,
       "checked_against_reference": 1.5841856181240154e-15
     },
     {
@@ -10585,12 +10586,12 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 8898.974999999999,
-        "p10": 8879.175,
-        "p90": 9135.425
+        "median": 8966.093023255815,
+        "p10": 8875.953488372093,
+        "p90": 9770.348837209302
       },
       "repeats": 101,
-      "calls_per_repeat": 40,
+      "calls_per_repeat": 43,
       "checked_against_reference": 1.5841856181240154e-15
     },
     {
@@ -10603,12 +10604,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 28309.0,
-        "p10": 28239.583333333332,
-        "p90": 28954.833333333332
+        "median": 29944.44444444444,
+        "p10": 29759.277777777777,
+        "p90": 32863.38888888889
       },
       "repeats": 101,
-      "calls_per_repeat": 12,
+      "calls_per_repeat": 18,
       "checked_against_reference": 2.2297697646051613e-15
     },
     {
@@ -10621,9 +10622,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 332500.0,
-        "p10": 330250.0,
-        "p90": 341250.0
+        "median": 334834.0,
+        "p10": 331625.0,
+        "p90": 369416.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -10639,9 +10640,9 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 99593.75,
-        "p10": 99427.25,
-        "p90": 105447.75
+        "median": 100291.5,
+        "p10": 99520.75,
+        "p90": 107312.5
       },
       "repeats": 101,
       "calls_per_repeat": 4,
@@ -10657,9 +10658,9 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 105625.0,
-        "p10": 105437.5,
-        "p90": 108437.5
+        "median": 106208.25,
+        "p10": 105666.5,
+        "p90": 118697.75
       },
       "repeats": 101,
       "calls_per_repeat": 4,
@@ -10675,9 +10676,9 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 695.068359375,
-        "p10": 691.080078125,
-        "p90": 776.123046875
+        "median": 693.27734375,
+        "p10": 689.861328125,
+        "p90": 753.3359375
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -10693,12 +10694,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 362.1450676982592,
-        "p10": 359.32495164410057,
-        "p90": 401.4748549323018
+        "median": 362.5438765670203,
+        "p10": 359.61137897782066,
+        "p90": 388.5004821600772
       },
       "repeats": 101,
-      "calls_per_repeat": 1034,
+      "calls_per_repeat": 1037,
       "checked_against_reference": 1.2829005360306453e-15
     },
     {
@@ -10711,12 +10712,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 1063.8828125,
-        "p10": 1057.373046875,
-        "p90": 1173.828125
+        "median": 1055.5,
+        "p10": 1052.5703125,
+        "p90": 1152.83203125
       },
       "repeats": 101,
-      "calls_per_repeat": 512,
+      "calls_per_repeat": 256,
       "checked_against_reference": 1.2829005360306453e-15
     },
     {
@@ -10729,9 +10730,9 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 738.76953125,
-        "p10": 733.72265625,
-        "p90": 818.359375
+        "median": 737.7109375,
+        "p10": 732.91015625,
+        "p90": 796.46875
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -10747,9 +10748,9 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 18356.8125,
-        "p10": 18132.8125,
-        "p90": 19476.5625
+        "median": 18229.1875,
+        "p10": 18114.5625,
+        "p90": 19927.0625
       },
       "repeats": 101,
       "calls_per_repeat": 16,
@@ -10765,9 +10766,9 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 76391.59999999999,
-        "p10": 75758.2,
-        "p90": 84075.0
+        "median": 76308.40000000001,
+        "p10": 75775.0,
+        "p90": 81783.4
       },
       "repeats": 101,
       "calls_per_repeat": 5,
@@ -10783,9 +10784,9 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 71883.40000000001,
-        "p10": 71091.8,
-        "p90": 79283.4
+        "median": 71575.0,
+        "p10": 71208.4,
+        "p90": 77058.40000000001
       },
       "repeats": 101,
       "calls_per_repeat": 5,
@@ -10801,9 +10802,9 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 192146.0,
-        "p10": 189979.0,
-        "p90": 203792.0
+        "median": 190979.0,
+        "p10": 189854.0,
+        "p90": 204125.0
       },
       "repeats": 101,
       "calls_per_repeat": 2,
@@ -10819,9 +10820,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 2882959.0,
-        "p10": 2732417.0,
-        "p90": 3198667.0
+        "median": 2835584.0,
+        "p10": 2748000.0,
+        "p90": 2950125.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -10837,9 +10838,9 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 642333.0,
-        "p10": 639500.0,
-        "p90": 671542.0
+        "median": 646084.0,
+        "p10": 639250.0,
+        "p90": 692959.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -10855,9 +10856,9 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 697167.0,
-        "p10": 693084.0,
-        "p90": 771459.0
+        "median": 703125.0,
+        "p10": 691958.0,
+        "p90": 753458.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -10873,12 +10874,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 15.933740804846387,
-        "p10": 15.886412808308092,
-        "p90": 16.145607961921247
+        "median": 16.51678507992895,
+        "p10": 16.113454706927175,
+        "p90": 18.148712255772647
       },
       "repeats": 101,
-      "calls_per_repeat": 18488,
+      "calls_per_repeat": 22520,
       "checked_against_reference": 6.233747021290579e-16
     },
     {
@@ -10891,12 +10892,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 19.827569169960476,
-        "p10": 19.754023150762283,
-        "p90": 20.659796725014115
+        "median": 19.964372208169635,
+        "p10": 19.82535923793122,
+        "p90": 21.814380280932138
       },
       "repeats": 101,
-      "calls_per_repeat": 14168,
+      "calls_per_repeat": 18581,
       "checked_against_reference": 6.233747021290579e-16
     },
     {
@@ -10909,12 +10910,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 15.678482090584918,
-        "p10": 15.638565117888126,
-        "p90": 15.993400393847462
+        "median": 15.840648528405202,
+        "p10": 15.751582819986309,
+        "p90": 17.266640999315538
       },
       "repeats": 101,
-      "calls_per_repeat": 18789,
+      "calls_per_repeat": 23376,
       "checked_against_reference": 8.437811384899228e-16
     },
     {
@@ -10927,12 +10928,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 15.69249640019199,
-        "p10": 15.641352461202068,
-        "p90": 15.90800490640499
+        "median": 15.840163487738419,
+        "p10": 15.73792915531335,
+        "p90": 17.529536784741143
       },
       "repeats": 101,
-      "calls_per_repeat": 18751,
+      "calls_per_repeat": 18350,
       "checked_against_reference": 8.437811384899228e-16
     },
     {
@@ -10945,12 +10946,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 239.85504885993487,
-        "p10": 239.10830618892507,
-        "p90": 242.94218241042347
+        "median": 241.00834938985227,
+        "p10": 239.59023763648042,
+        "p90": 269.32113037893384
       },
       "repeats": 101,
-      "calls_per_repeat": 1228,
+      "calls_per_repeat": 1557,
       "checked_against_reference": 9.9681793306514e-16
     },
     {
@@ -10963,9 +10964,9 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 875.48828125,
-        "p10": 868.978515625,
-        "p90": 911.865234375
+        "median": 879.150390625,
+        "p10": 868.48828125,
+        "p90": 972.4941406249999
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -10981,9 +10982,9 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 768.9609375,
-        "p10": 767.08984375,
-        "p90": 790.119140625
+        "median": 777.017578125,
+        "p10": 768.962890625,
+        "p90": 860.677734375
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -10999,12 +11000,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 2813.514563106796,
-        "p10": 2808.6601941747576,
-        "p90": 2873.78640776699
+        "median": 2821.2089552238804,
+        "p10": 2809.3880597014927,
+        "p90": 3083.955223880597
       },
       "repeats": 101,
-      "calls_per_repeat": 103,
+      "calls_per_repeat": 134,
       "checked_against_reference": 3.81619288094818e-15
     },
     {
@@ -11017,12 +11018,12 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 30458.375,
-        "p10": 30390.625,
-        "p90": 31088.625
+        "median": 30587.499999999996,
+        "p10": 30429.2,
+        "p90": 33162.5
       },
       "repeats": 101,
-      "calls_per_repeat": 8,
+      "calls_per_repeat": 10,
       "checked_against_reference": 1.9316645088184866e-15
     },
     {
@@ -11035,12 +11036,12 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 3406.775,
-        "p10": 3402.0875000000005,
-        "p90": 3449.475
+        "median": 3413.6363636363635,
+        "p10": 3396.590909090909,
+        "p90": 3775.381818181818
       },
       "repeats": 101,
-      "calls_per_repeat": 80,
+      "calls_per_repeat": 110,
       "checked_against_reference": 3.060870739774437e-15
     },
     {
@@ -11053,12 +11054,12 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 5182.581818181819,
-        "p10": 5119.709090909091,
-        "p90": 5236.363636363637
+        "median": 5206.542857142857,
+        "p10": 5104.757142857143,
+        "p90": 5933.928571428572
       },
       "repeats": 101,
-      "calls_per_repeat": 55,
+      "calls_per_repeat": 70,
       "checked_against_reference": 3.060870739774437e-15
     },
     {
@@ -11071,9 +11072,9 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 63.8021240234375,
-        "p10": 63.2222900390625,
-        "p90": 66.67578125
+        "median": 63.89355468749999,
+        "p10": 63.36975097656249,
+        "p90": 68.71533203125
       },
       "repeats": 101,
       "calls_per_repeat": 8192,
@@ -11089,9 +11090,9 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 56.7626953125,
-        "p10": 55.9234619140625,
-        "p90": 60.740234375
+        "median": 56.0455322265625,
+        "p10": 55.9488525390625,
+        "p90": 59.600830078125
       },
       "repeats": 101,
       "calls_per_repeat": 8192,
@@ -11107,12 +11108,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 106.15290892476393,
-        "p10": 105.70849832470303,
-        "p90": 111.86414864453245
+        "median": 105.61833568406206,
+        "p10": 105.17150916784203,
+        "p90": 113.6225669957687
       },
       "repeats": 101,
-      "calls_per_repeat": 3283,
+      "calls_per_repeat": 3545,
       "checked_against_reference": 8.165305856522915e-16
     },
     {
@@ -11125,9 +11126,9 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 82.794189453125,
-        "p10": 82.112548828125,
-        "p90": 85.8359375
+        "median": 83.04833984375,
+        "p10": 82.4990234375,
+        "p90": 90.90185546875
       },
       "repeats": 101,
       "calls_per_repeat": 4096,
@@ -11143,9 +11144,9 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 1288.73828125,
-        "p10": 1284.50390625,
-        "p90": 1378.25390625
+        "median": 1290.36328125,
+        "p10": 1288.41015625,
+        "p90": 1420.41015625
       },
       "repeats": 101,
       "calls_per_repeat": 256,
@@ -11161,12 +11162,12 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 6305.290909090909,
-        "p10": 6290.145454545454,
-        "p90": 6859.090909090909
+        "median": 6342.525423728814,
+        "p10": 6285.3050847457625,
+        "p90": 7057.898305084746
       },
       "repeats": 101,
-      "calls_per_repeat": 55,
+      "calls_per_repeat": 59,
       "checked_against_reference": 1.1236240878206465e-15
     },
     {
@@ -11179,12 +11180,12 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 6674.326530612245,
-        "p10": 6651.367346938775,
-        "p90": 7397.122448979591
+        "median": 6669.018867924528,
+        "p10": 6626.584905660377,
+        "p90": 7463.056603773584
       },
       "repeats": 101,
-      "calls_per_repeat": 49,
+      "calls_per_repeat": 53,
       "checked_against_reference": 1.1236240878206465e-15
     },
     {
@@ -11197,12 +11198,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 19452.8,
-        "p10": 19344.4,
-        "p90": 20944.46666666667
+        "median": 19598.214285714286,
+        "p10": 19293.178571428572,
+        "p90": 21379.464285714286
       },
       "repeats": 101,
-      "calls_per_repeat": 15,
+      "calls_per_repeat": 28,
       "checked_against_reference": 3.992214218310651e-15
     },
     {
@@ -11215,12 +11216,12 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 255646.0,
-        "p10": 251687.5,
-        "p90": 271187.5
+        "median": 254084.00000000003,
+        "p10": 252583.00000000003,
+        "p90": 282334.0
       },
       "repeats": 101,
-      "calls_per_repeat": 2,
+      "calls_per_repeat": 1,
       "checked_against_reference": 2.246995793277699e-15
     },
     {
@@ -11233,12 +11234,12 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 31154.2,
-        "p10": 31016.699999999997,
-        "p90": 32379.099999999995
+        "median": 31041.727272727272,
+        "p10": 30852.272727272728,
+        "p90": 33587.181818181816
       },
       "repeats": 101,
-      "calls_per_repeat": 10,
+      "calls_per_repeat": 11,
       "checked_against_reference": 2.940474057925072e-15
     },
     {
@@ -11251,12 +11252,12 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 37319.44444444445,
-        "p10": 37120.444444444445,
-        "p90": 39273.22222222222
+        "median": 37387.5,
+        "p10": 37125.0,
+        "p90": 41270.8
       },
       "repeats": 101,
-      "calls_per_repeat": 9,
+      "calls_per_repeat": 10,
       "checked_against_reference": 2.940474057925072e-15
     },
     {
@@ -11269,12 +11270,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 90.81928345626976,
-        "p10": 89.50210748155953,
-        "p90": 100.53345626975765
+        "median": 90.301513671875,
+        "p10": 89.091064453125,
+        "p90": 96.455810546875
       },
       "repeats": 101,
-      "calls_per_repeat": 3796,
+      "calls_per_repeat": 4096,
       "checked_against_reference": 6.484742647846939e-16
     },
     {
@@ -11287,9 +11288,9 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 69.635986328125,
-        "p10": 68.867919921875,
-        "p90": 77.0364990234375
+        "median": 69.849609375,
+        "p10": 68.8577880859375,
+        "p90": 75.3021240234375
       },
       "repeats": 101,
       "calls_per_repeat": 8192,
@@ -11305,12 +11306,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 238.791923340178,
-        "p10": 235.96851471594798,
-        "p90": 265.2292950034223
+        "median": 237.84610431423053,
+        "p10": 235.56535737282678,
+        "p90": 259.90019317450094
       },
       "repeats": 101,
-      "calls_per_repeat": 1461,
+      "calls_per_repeat": 1553,
       "checked_against_reference": 6.484742647846939e-16
     },
     {
@@ -11323,12 +11324,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 138.3890410958904,
-        "p10": 137.39373776908022,
-        "p90": 153.45753424657534
+        "median": 138.01868131868133,
+        "p10": 137.43882783882782,
+        "p90": 147.6802197802198
       },
       "repeats": 101,
-      "calls_per_repeat": 2555,
+      "calls_per_repeat": 2730,
       "checked_against_reference": 6.484742647846939e-16
     },
     {
@@ -11341,12 +11342,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 7353.734693877552,
-        "p10": 7263.612244897959,
-        "p90": 8170.91836734694
+        "median": 7314.096153846153,
+        "p10": 7260.403846153847,
+        "p90": 8022.4423076923085
       },
       "repeats": 101,
-      "calls_per_repeat": 49,
+      "calls_per_repeat": 52,
       "checked_against_reference": 1.1502575142985462e-15
     },
     {
@@ -11359,12 +11360,12 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 38568.42857142857,
-        "p10": 37654.78571428572,
-        "p90": 41657.71428571429
+        "median": 37885.375,
+        "p10": 37739.625,
+        "p90": 42661.5
       },
       "repeats": 101,
-      "calls_per_repeat": 14,
+      "calls_per_repeat": 8,
       "checked_against_reference": 9.866463721776034e-16
     },
     {
@@ -11377,9 +11378,9 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 41547.57142857143,
-        "p10": 41065.42857142857,
-        "p90": 45833.28571428572
+        "median": 41226.142857142855,
+        "p10": 41125.0,
+        "p90": 45059.57142857143
       },
       "repeats": 101,
       "calls_per_repeat": 7,
@@ -11395,9 +11396,9 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 89114.75,
-        "p10": 88114.5,
-        "p90": 99333.25
+        "median": 89708.25,
+        "p10": 88979.25,
+        "p90": 97843.75
       },
       "repeats": 101,
       "calls_per_repeat": 4,
@@ -11413,9 +11414,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 1468917.0,
-        "p10": 1396875.0,
-        "p90": 1608334.0
+        "median": 1492958.0,
+        "p10": 1434417.0,
+        "p90": 1576583.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -11431,9 +11432,9 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 145485.99999999997,
-        "p10": 144444.66666666666,
-        "p90": 154041.66666666666
+        "median": 145263.66666666666,
+        "p10": 144458.3333333333,
+        "p90": 158486.0
       },
       "repeats": 101,
       "calls_per_repeat": 3,
@@ -11449,12 +11450,12 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 178479.0,
-        "p10": 176396.0,
-        "p90": 193437.5
+        "median": 177777.66666666666,
+        "p10": 175430.6666666667,
+        "p90": 194333.33333333334
       },
       "repeats": 101,
-      "calls_per_repeat": 2,
+      "calls_per_repeat": 3,
       "checked_against_reference": 2.6305603606140547e-15
     },
     {
@@ -11467,12 +11468,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 17.507511266900348,
-        "p10": 17.505408112168254,
-        "p90": 18.03124687030546
+        "median": 17.515402649800993,
+        "p10": 17.506297366555803,
+        "p90": 19.155607654980646
       },
       "repeats": 101,
-      "calls_per_repeat": 19970,
+      "calls_per_repeat": 18341,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -11485,12 +11486,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 11.05394387561623,
-        "p10": 11.047402351156618,
-        "p90": 11.342308178485652
+        "median": 11.058545239503252,
+        "p10": 11.049911295091661,
+        "p90": 11.96531638083974
       },
       "repeats": 101,
-      "calls_per_repeat": 31644,
+      "calls_per_repeat": 33820,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -11503,12 +11504,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 16.273904336081227,
-        "p10": 16.27194820921243,
-        "p90": 16.805598248800706
+        "median": 16.27784074808728,
+        "p10": 16.271937281571738,
+        "p90": 17.38377255124209
       },
       "repeats": 101,
-      "calls_per_repeat": 21471,
+      "calls_per_repeat": 21174,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -11521,12 +11522,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 16.156368513551016,
-        "p10": 16.148691147904913,
-        "p90": 16.445425955045785
+        "median": 16.24280172413793,
+        "p10": 16.14943965517241,
+        "p90": 17.57185344827586
       },
       "repeats": 101,
-      "calls_per_repeat": 21622,
+      "calls_per_repeat": 23200,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -11539,12 +11540,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 183.06279434850865,
-        "p10": 182.16902145473574,
-        "p90": 186.7477760334903
+        "median": 183.34213305174234,
+        "p10": 182.24234424498417,
+        "p90": 203.25184794086587
       },
       "repeats": 101,
-      "calls_per_repeat": 1911,
+      "calls_per_repeat": 1894,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -11557,9 +11558,9 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 872.0703125,
-        "p10": 865.72265625,
-        "p90": 890.787109375
+        "median": 870.44140625,
+        "p10": 861.248046875,
+        "p90": 959.6347656250001
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -11575,9 +11576,9 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 655.9202226345084,
-        "p10": 646.8775510204082,
-        "p90": 681.1224489795918
+        "median": 660.482374768089,
+        "p10": 653.4471243042672,
+        "p90": 726.2671614100186
       },
       "repeats": 101,
       "calls_per_repeat": 539,
@@ -11593,12 +11594,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 1598.5525114155253,
-        "p10": 1597.0319634703196,
-        "p90": 1640.6027397260275
+        "median": 1601.2981651376144,
+        "p10": 1596.7110091743118,
+        "p90": 1767.2018348623853
       },
       "repeats": 101,
-      "calls_per_repeat": 219,
+      "calls_per_repeat": 218,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -11611,12 +11612,12 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 19819.399999999998,
-        "p10": 19797.2,
-        "p90": 20236.06666666667
+        "median": 20357.142857142855,
+        "p10": 19885.392857142855,
+        "p90": 21912.214285714286
       },
       "repeats": 101,
-      "calls_per_repeat": 15,
+      "calls_per_repeat": 28,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -11629,12 +11630,12 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 1849.4285714285713,
-        "p10": 1845.899470899471,
-        "p90": 1882.0582010582011
+        "median": 1812.7135416666667,
+        "p10": 1811.1979166666667,
+        "p90": 1990.6666666666665
       },
       "repeats": 101,
-      "calls_per_repeat": 189,
+      "calls_per_repeat": 192,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -11647,9 +11648,9 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 3442.6633663366333,
-        "p10": 3428.633663366337,
-        "p90": 3617.980198019802
+        "median": 3475.6633663366333,
+        "p10": 3436.8811881188117,
+        "p90": 3790.4257425742576
       },
       "repeats": 101,
       "calls_per_repeat": 101,
@@ -11665,12 +11666,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 40.71531741409434,
-        "p10": 40.710541642399534,
-        "p90": 41.37064647641235
+        "median": 40.7205810546875,
+        "p10": 40.71044921875,
+        "p90": 44.403076171875
       },
       "repeats": 101,
-      "calls_per_repeat": 8585,
+      "calls_per_repeat": 8192,
       "checked_against_reference": 2.489600459239453e-16
     },
     {
@@ -11683,12 +11684,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 35.63204408400915,
-        "p10": 35.623310459555,
-        "p90": 36.3901018922853
+        "median": 35.640887414472324,
+        "p10": 35.62792867509848,
+        "p90": 39.23906282396848
       },
       "repeats": 101,
-      "calls_per_repeat": 9618,
+      "calls_per_repeat": 9646,
       "checked_against_reference": 2.489600459239453e-16
     },
     {
@@ -11701,12 +11702,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 41.12081871345029,
-        "p10": 40.90152046783626,
-        "p90": 42.00292397660819
+        "median": 41.2191162109375,
+        "p10": 40.97998046875,
+        "p90": 45.7255859375
       },
       "repeats": 101,
-      "calls_per_repeat": 8550,
+      "calls_per_repeat": 8192,
       "checked_against_reference": 2.489600459239453e-16
     },
     {
@@ -11719,12 +11720,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 38.86531243100022,
-        "p10": 38.73183925811438,
-        "p90": 40.07970854493266
+        "median": 38.88010037093606,
+        "p10": 38.73467161248091,
+        "p90": 41.44392319441414
       },
       "repeats": 101,
-      "calls_per_repeat": 9058,
+      "calls_per_repeat": 9166,
       "checked_against_reference": 2.489600459239453e-16
     },
     {
@@ -11737,12 +11738,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 510.51044776119403,
-        "p10": 510.3850746268657,
-        "p90": 517.6626865671642
+        "median": 509.5720720720721,
+        "p10": 508.0705705705706,
+        "p90": 559.9354354354355
       },
       "repeats": 101,
-      "calls_per_repeat": 670,
+      "calls_per_repeat": 666,
       "checked_against_reference": 2.6712262849673523e-16
     },
     {
@@ -11755,12 +11756,12 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 3079.3478260869565,
-        "p10": 3072.104347826087,
-        "p90": 3162.6869565217394
+        "median": 3082.207207207207,
+        "p10": 3045.4144144144148,
+        "p90": 3359.990990990991
       },
       "repeats": 101,
-      "calls_per_repeat": 115,
+      "calls_per_repeat": 111,
       "checked_against_reference": 2.9799644741495666e-16
     },
     {
@@ -11773,12 +11774,12 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 3033.7672413793102,
-        "p10": 3023.706896551724,
-        "p90": 3074.7155172413795
+        "median": 3052.6315789473683,
+        "p10": 3029.8210526315784,
+        "p90": 3330.7052631578945
       },
       "repeats": 101,
-      "calls_per_repeat": 116,
+      "calls_per_repeat": 95,
       "checked_against_reference": 2.9799644741495666e-16
     },
     {
@@ -11791,12 +11792,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 8257.744186046511,
-        "p10": 8234.488372093023,
-        "p90": 8468.976744186046
+        "median": 8192.857142857143,
+        "p10": 8154.742857142856,
+        "p90": 8903.57142857143
       },
       "repeats": 101,
-      "calls_per_repeat": 43,
+      "calls_per_repeat": 35,
       "checked_against_reference": 2.6712262849673523e-16
     },
     {
@@ -11809,12 +11810,12 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 96812.5,
-        "p10": 96218.75,
-        "p90": 99833.5
+        "median": 97569.33333333331,
+        "p10": 96264.0,
+        "p90": 106305.66666666666
       },
       "repeats": 101,
-      "calls_per_repeat": 4,
+      "calls_per_repeat": 3,
       "checked_against_reference": 2.9799644741495666e-16
     },
     {
@@ -11827,12 +11828,12 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 8072.90909090909,
-        "p10": 8066.295454545454,
-        "p90": 8432.772727272728
+        "median": 8075.222222222222,
+        "p10": 8064.805555555556,
+        "p90": 9041.666666666666
       },
       "repeats": 101,
-      "calls_per_repeat": 44,
+      "calls_per_repeat": 36,
       "checked_against_reference": 2.9799644741495666e-16
     },
     {
@@ -11845,12 +11846,12 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 15136.71875,
-        "p10": 15087.21875,
-        "p90": 15539.062499999998
+        "median": 15213.5,
+        "p10": 15083.375,
+        "p90": 16656.25
       },
       "repeats": 101,
-      "calls_per_repeat": 32,
+      "calls_per_repeat": 16,
       "checked_against_reference": 2.9799644741495666e-16
     },
     {
@@ -11863,12 +11864,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 113.12803889789303,
-        "p10": 113.04700162074553,
-        "p90": 115.05931928687195
+        "median": 113.16545674531154,
+        "p10": 113.0520266182698,
+        "p90": 126.04627949183303
       },
       "repeats": 101,
-      "calls_per_repeat": 3085,
+      "calls_per_repeat": 3306,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -11881,12 +11882,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 109.17906095071449,
-        "p10": 109.13035870516185,
-        "p90": 111.35403907844852
+        "median": 109.31558935361217,
+        "p10": 109.1939163498099,
+        "p90": 120.7955542556303
       },
       "repeats": 101,
-      "calls_per_repeat": 3429,
+      "calls_per_repeat": 3419,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -11899,12 +11900,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 120.20712084902429,
-        "p10": 120.04998288257445,
-        "p90": 122.2755905511811
+        "median": 120.25745454545454,
+        "p10": 120.16654545454544,
+        "p90": 133.98472727272727
       },
       "repeats": 101,
-      "calls_per_repeat": 2921,
+      "calls_per_repeat": 2750,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -11917,12 +11918,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 113.6611328125,
-        "p10": 113.60677083333334,
-        "p90": 115.54654947916667
+        "median": 113.7270245677889,
+        "p10": 113.6260236578708,
+        "p90": 124.70943281771308
       },
       "repeats": 101,
-      "calls_per_repeat": 3072,
+      "calls_per_repeat": 3297,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -11935,12 +11936,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 5338.313432835821,
-        "p10": 5277.358208955223,
-        "p90": 5406.7164179104475
+        "median": 5368.4571428571435,
+        "p10": 5316.071428571428,
+        "p90": 5766.671428571429
       },
       "repeats": 101,
-      "calls_per_repeat": 67,
+      "calls_per_repeat": 70,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -11953,12 +11954,12 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 28774.33333333333,
-        "p10": 28725.666666666664,
-        "p90": 28927.083333333332
+        "median": 28788.46153846154,
+        "p10": 28682.69230769231,
+        "p90": 31240.384615384617
       },
       "repeats": 101,
-      "calls_per_repeat": 12,
+      "calls_per_repeat": 13,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -11971,12 +11972,12 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 26510.416666666668,
-        "p10": 26451.333333333332,
-        "p90": 26763.91666666667
+        "median": 26625.0,
+        "p10": 26473.214285714286,
+        "p90": 29053.571428571428
       },
       "repeats": 101,
-      "calls_per_repeat": 12,
+      "calls_per_repeat": 14,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -11989,9 +11990,9 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 58604.166666666664,
-        "p10": 58388.833333333336,
-        "p90": 59368.0
+        "median": 58979.16666666667,
+        "p10": 58666.666666666664,
+        "p90": 63201.5
       },
       "repeats": 101,
       "calls_per_repeat": 6,
@@ -12007,9 +12008,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 887000.0,
-        "p10": 869209.0,
-        "p90": 914083.0
+        "median": 969542.0,
+        "p10": 939750.0,
+        "p90": 1037125.0000000001
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -12025,12 +12026,12 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 64340.33333333333,
-        "p10": 64257.00000000001,
-        "p90": 65236.0
+        "median": 64408.4,
+        "p10": 64225.0,
+        "p90": 71133.4
       },
       "repeats": 101,
-      "calls_per_repeat": 6,
+      "calls_per_repeat": 5,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -12043,9 +12044,9 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 96948.0,
-        "p10": 96197.75,
-        "p90": 99312.5
+        "median": 97750.0,
+        "p10": 96833.25,
+        "p90": 104781.25
       },
       "repeats": 101,
       "calls_per_repeat": 4,
@@ -12061,12 +12062,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 131.96042617960427,
-        "p10": 131.08828006088282,
-        "p90": 138.74619482496195
+        "median": 131.63841807909603,
+        "p10": 131.16760828625235,
+        "p90": 141.74500941619587
       },
       "repeats": 101,
-      "calls_per_repeat": 2628,
+      "calls_per_repeat": 2655,
       "checked_against_reference": 1.0503256187096403e-15
     },
     {
@@ -12079,12 +12080,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 124.33266599933268,
-        "p10": 123.77644310977645,
-        "p90": 126.25125125125125
+        "median": 124.45633991301438,
+        "p10": 123.71763131482103,
+        "p90": 138.63332218133155
       },
       "repeats": 101,
-      "calls_per_repeat": 2997,
+      "calls_per_repeat": 2989,
       "checked_against_reference": 1.0503256187096403e-15
     },
     {
@@ -12097,12 +12098,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 124.815684536996,
-        "p10": 124.18741692512184,
-        "p90": 128.74789543642
+        "median": 124.68905472636816,
+        "p10": 123.71179815209668,
+        "p90": 134.80206112295662
       },
       "repeats": 101,
-      "calls_per_repeat": 2257,
+      "calls_per_repeat": 2814,
       "checked_against_reference": 1.0503256187096403e-15
     },
     {
@@ -12115,12 +12116,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 124.62692445399212,
-        "p10": 123.86645184389546,
-        "p90": 127.84926602219836
+        "median": 124.74311594202898,
+        "p10": 123.89818840579711,
+        "p90": 135.6731884057971
       },
       "repeats": 101,
-      "calls_per_repeat": 2793,
+      "calls_per_repeat": 2760,
       "checked_against_reference": 1.0503256187096403e-15
     },
     {
@@ -12133,9 +12134,9 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 918.05078125,
-        "p10": 915.689453125,
-        "p90": 943.115234375
+        "median": 918.212890625,
+        "p10": 914.0625,
+        "p90": 1018.8789062499999
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -12151,12 +12152,12 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 2282.40522875817,
-        "p10": 2276.4183006535945,
-        "p90": 2403.5947712418306
+        "median": 2292.682926829268,
+        "p10": 2278.9634146341464,
+        "p90": 2536.079268292683
       },
       "repeats": 101,
-      "calls_per_repeat": 153,
+      "calls_per_repeat": 164,
       "checked_against_reference": 1.3919999304397436e-15
     },
     {
@@ -12169,12 +12170,12 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 2249.1935483870966,
-        "p10": 2245.432258064516,
-        "p90": 2318.0129032258064
+        "median": 2258.2831325301204,
+        "p10": 2248.740963855422,
+        "p90": 2566.5180722891564
       },
       "repeats": 101,
-      "calls_per_repeat": 155,
+      "calls_per_repeat": 166,
       "checked_against_reference": 1.3919999304397436e-15
     },
     {
@@ -12187,12 +12188,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 6885.607843137254,
-        "p10": 6868.470588235294,
-        "p90": 7016.333333333333
+        "median": 6903.018181818183,
+        "p10": 6851.527272727273,
+        "p90": 7525.745454545455
       },
       "repeats": 101,
-      "calls_per_repeat": 51,
+      "calls_per_repeat": 55,
       "checked_against_reference": 2.1296841338106715e-15
     },
     {
@@ -12205,12 +12206,12 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 66983.40000000001,
-        "p10": 66866.79999999999,
-        "p90": 68174.99999999999
+        "median": 67090.16666666667,
+        "p10": 66902.83333333333,
+        "p90": 75013.83333333334
       },
       "repeats": 101,
-      "calls_per_repeat": 5,
+      "calls_per_repeat": 6,
       "checked_against_reference": 2.1296841338106715e-15
     },
     {
@@ -12223,12 +12224,12 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 22291.666666666664,
-        "p10": 22135.416666666668,
-        "p90": 22635.416666666668
+        "median": 22434.875,
+        "p10": 22283.8125,
+        "p90": 25046.875
       },
       "repeats": 101,
-      "calls_per_repeat": 24,
+      "calls_per_repeat": 16,
       "checked_against_reference": 2.1296841338106715e-15
     },
     {
@@ -12241,12 +12242,12 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 23729.14285714286,
-        "p10": 23705.35714285714,
-        "p90": 24294.642857142855
+        "median": 23438.933333333334,
+        "p10": 23369.4,
+        "p90": 25975.0
       },
       "repeats": 101,
-      "calls_per_repeat": 14,
+      "calls_per_repeat": 15,
       "checked_against_reference": 2.1296841338106715e-15
     },
     {
@@ -12259,12 +12260,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 319.7502295684114,
-        "p10": 319.1763085399449,
-        "p90": 327.1349862258954
+        "median": 320.2617220801364,
+        "p10": 319.4092071611253,
+        "p90": 345.09121909633416
       },
       "repeats": 101,
-      "calls_per_repeat": 1089,
+      "calls_per_repeat": 1173,
       "checked_against_reference": 1.1947686835391384e-15
     },
     {
@@ -12277,12 +12278,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 292.4089852827266,
-        "p10": 287.4709527498064,
-        "p90": 302.6080557707204
+        "median": 288.1322957198443,
+        "p10": 285.89494163424126,
+        "p90": 310.1167315175097
       },
       "repeats": 101,
-      "calls_per_repeat": 1291,
+      "calls_per_repeat": 1285,
       "checked_against_reference": 1.1947686835391384e-15
     },
     {
@@ -12295,12 +12296,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 331.81609195402297,
-        "p10": 330.85919540229884,
-        "p90": 340.1982758620689
+        "median": 332.29259589652094,
+        "p10": 330.8055307760928,
+        "p90": 362.02765388046384
       },
       "repeats": 101,
-      "calls_per_repeat": 1044,
+      "calls_per_repeat": 1121,
       "checked_against_reference": 1.1947686835391384e-15
     },
     {
@@ -12313,12 +12314,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 331.5925925925926,
-        "p10": 330.95916429249763,
-        "p90": 338.35897435897436
+        "median": 331.0773480662983,
+        "p10": 329.6497237569061,
+        "p90": 361.37127071823204
       },
       "repeats": 101,
-      "calls_per_repeat": 1053,
+      "calls_per_repeat": 905,
       "checked_against_reference": 1.1947686835391384e-15
     },
     {
@@ -12331,12 +12332,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 2160.753086419753,
-        "p10": 2153.808641975309,
-        "p90": 2234.567901234568
+        "median": 2162.8333333333335,
+        "p10": 2154.2126436781605,
+        "p90": 2347.942528735632
       },
       "repeats": 101,
-      "calls_per_repeat": 162,
+      "calls_per_repeat": 174,
       "checked_against_reference": 1.5841856181240154e-15
     },
     {
@@ -12349,9 +12350,9 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 11802.0625,
-        "p10": 11781.25,
-        "p90": 12108.09375
+        "median": 11803.375,
+        "p10": 11777.34375,
+        "p90": 13018.21875
       },
       "repeats": 101,
       "calls_per_repeat": 32,
@@ -12367,9 +12368,9 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 11723.96875,
-        "p10": 11701.8125,
-        "p90": 11910.15625
+        "median": 11785.15625,
+        "p10": 11684.90625,
+        "p90": 13018.25
       },
       "repeats": 101,
       "calls_per_repeat": 32,
@@ -12385,12 +12386,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 28267.333333333336,
-        "p10": 28190.916666666668,
-        "p90": 28961.833333333336
+        "median": 28461.53846153846,
+        "p10": 28275.615384615383,
+        "p90": 31134.615384615387
       },
       "repeats": 101,
-      "calls_per_repeat": 12,
+      "calls_per_repeat": 13,
       "checked_against_reference": 2.2297697646051613e-15
     },
     {
@@ -12403,9 +12404,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 287125.0,
-        "p10": 285167.0,
-        "p90": 292208.0
+        "median": 292875.0,
+        "p10": 289333.0,
+        "p90": 315209.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -12421,9 +12422,9 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 99250.0,
-        "p10": 99104.25,
-        "p90": 100750.0
+        "median": 99364.75,
+        "p10": 99125.0,
+        "p90": 107635.5
       },
       "repeats": 101,
       "calls_per_repeat": 4,
@@ -12439,9 +12440,9 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 103395.75,
-        "p10": 103187.5,
-        "p90": 105375.0
+        "median": 103583.25,
+        "p10": 103166.75,
+        "p90": 112718.75
       },
       "repeats": 101,
       "calls_per_repeat": 4,
@@ -12457,9 +12458,9 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 759.521484375,
-        "p10": 752.44140625,
-        "p90": 838.216796875
+        "median": 752.521484375,
+        "p10": 746.5,
+        "p90": 845.294921875
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -12475,12 +12476,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 613.6992619926199,
-        "p10": 599.5535055350554,
-        "p90": 679.3505535055351
+        "median": 607.0,
+        "p10": 598.3924268502582,
+        "p90": 686.8898450946643
       },
       "repeats": 101,
-      "calls_per_repeat": 542,
+      "calls_per_repeat": 581,
       "checked_against_reference": 1.2829005360306453e-15
     },
     {
@@ -12493,9 +12494,9 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 710.125,
-        "p10": 700.03125,
-        "p90": 786.212890625
+        "median": 709.146484375,
+        "p10": 703.04296875,
+        "p90": 775.47265625
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -12511,9 +12512,9 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 713.37890625,
-        "p10": 703.6953125,
-        "p90": 787.923828125
+        "median": 713.0546875,
+        "p10": 704.345703125,
+        "p90": 803.955078125
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -12529,9 +12530,9 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 19388.0625,
-        "p10": 19195.3125,
-        "p90": 20742.1875
+        "median": 19135.4375,
+        "p10": 18942.75,
+        "p90": 21666.625
       },
       "repeats": 101,
       "calls_per_repeat": 16,
@@ -12547,9 +12548,9 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 66965.33333333333,
-        "p10": 66409.66666666667,
-        "p90": 74229.16666666667
+        "median": 67180.5,
+        "p10": 66576.33333333333,
+        "p90": 75611.16666666667
       },
       "repeats": 101,
       "calls_per_repeat": 6,
@@ -12565,9 +12566,9 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 64055.5,
-        "p10": 63208.33333333333,
-        "p90": 74111.16666666667
+        "median": 65208.333333333336,
+        "p10": 63659.666666666664,
+        "p90": 72250.00000000001
       },
       "repeats": 101,
       "calls_per_repeat": 6,
@@ -12583,9 +12584,9 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 193520.5,
-        "p10": 190208.5,
-        "p90": 212250.0
+        "median": 192291.5,
+        "p10": 190104.0,
+        "p90": 217000.0
       },
       "repeats": 101,
       "calls_per_repeat": 2,
@@ -12601,9 +12602,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 2872542.0,
-        "p10": 2547875.0,
-        "p90": 3127125.0
+        "median": 2723000.0,
+        "p10": 2584250.0,
+        "p90": 2993625.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -12619,9 +12620,9 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 647458.0,
-        "p10": 642333.0,
-        "p90": 703833.0
+        "median": 652208.0,
+        "p10": 642125.0,
+        "p90": 733542.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -12637,9 +12638,9 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 682500.0,
-        "p10": 675625.0,
-        "p90": 741792.0
+        "median": 694875.0,
+        "p10": 674583.0,
+        "p90": 794209.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -12655,12 +12656,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 16.246902868161005,
-        "p10": 16.04401060496505,
-        "p90": 16.845408532176428
+        "median": 16.393753796315046,
+        "p10": 16.0795201457785,
+        "p90": 18.14425997165418
       },
       "repeats": 101,
-      "calls_per_repeat": 20745,
+      "calls_per_repeat": 19756,
       "checked_against_reference": 6.233747021290579e-16
     },
     {
@@ -12673,12 +12674,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 14.583423924859765,
-        "p10": 14.518198025829458,
-        "p90": 15.00013045179806
+        "median": 14.667797821039473,
+        "p10": 14.522682621896768,
+        "p90": 16.28826576174317
       },
       "repeats": 101,
-      "calls_per_repeat": 22997,
+      "calls_per_repeat": 22396,
       "checked_against_reference": 6.233747021290579e-16
     },
     {
@@ -12691,12 +12692,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 15.494873071179692,
-        "p10": 15.430562468889994,
-        "p90": 15.8370831259333
+        "median": 15.609839602288718,
+        "p10": 15.473079448456993,
+        "p90": 17.08915673951787
       },
       "repeats": 101,
-      "calls_per_repeat": 20090,
+      "calls_per_repeat": 21322,
       "checked_against_reference": 8.437811384899228e-16
     },
     {
@@ -12709,12 +12710,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 15.961297172087637,
-        "p10": 15.937168227005115,
-        "p90": 16.254849917961586
+        "median": 16.030128917000628,
+        "p10": 15.901356766935447,
+        "p90": 17.603350876345903
       },
       "repeats": 101,
-      "calls_per_repeat": 20722,
+      "calls_per_repeat": 20711,
       "checked_against_reference": 8.437811384899228e-16
     },
     {
@@ -12727,12 +12728,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 253.92168674698794,
-        "p10": 252.8862951807229,
-        "p90": 257.5301204819277
+        "median": 255.56641221374048,
+        "p10": 254.07175572519088,
+        "p90": 278.84885496183205
       },
       "repeats": 101,
-      "calls_per_repeat": 1328,
+      "calls_per_repeat": 1310,
       "checked_against_reference": 9.9681793306514e-16
     },
     {
@@ -12745,9 +12746,9 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 913.982421875,
-        "p10": 911.947265625,
-        "p90": 954.181640625
+        "median": 918.86328125,
+        "p10": 912.353515625,
+        "p90": 999.9179687499999
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -12763,12 +12764,12 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 983.8547008547009,
-        "p10": 983.0256410256411,
-        "p90": 1005.8148148148149
+        "median": 995.849609375,
+        "p10": 986.24609375,
+        "p90": 1084.06640625
       },
       "repeats": 101,
-      "calls_per_repeat": 351,
+      "calls_per_repeat": 512,
       "checked_against_reference": 1.1479471478726306e-15
     },
     {
@@ -12781,12 +12782,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 2823.958333333333,
-        "p10": 2820.833333333333,
-        "p90": 2850.6916666666666
+        "median": 2831.1965811965815,
+        "p10": 2819.4444444444443,
+        "p90": 3111.820512820513
       },
       "repeats": 101,
-      "calls_per_repeat": 120,
+      "calls_per_repeat": 117,
       "checked_against_reference": 3.81619288094818e-15
     },
     {
@@ -12799,12 +12800,12 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 27601.88888888889,
-        "p10": 27557.88888888889,
-        "p90": 29111.111111111117
+        "median": 27636.363636363636,
+        "p10": 27545.454545454544,
+        "p90": 30401.454545454544
       },
       "repeats": 101,
-      "calls_per_repeat": 18,
+      "calls_per_repeat": 11,
       "checked_against_reference": 1.9316645088184866e-15
     },
     {
@@ -12817,12 +12818,12 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 3107.9545454545455,
-        "p10": 3102.272727272727,
-        "p90": 3187.5000000000005
+        "median": 3115.2710280373835,
+        "p10": 3104.3644859813085,
+        "p90": 3396.4205607476633
       },
       "repeats": 101,
-      "calls_per_repeat": 110,
+      "calls_per_repeat": 107,
       "checked_against_reference": 3.060870739774437e-15
     },
     {
@@ -12835,9 +12836,9 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 4335.493506493507,
-        "p10": 4329.545454545455,
-        "p90": 4426.402597402598
+        "median": 4336.584415584415,
+        "p10": 4290.584415584415,
+        "p90": 4701.8441558441555
       },
       "repeats": 101,
       "calls_per_repeat": 77,
@@ -12853,9 +12854,9 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 70.49560546875,
-        "p10": 69.234375,
-        "p90": 72.428466796875
+        "median": 69.345947265625,
+        "p10": 68.4814453125,
+        "p90": 75.67333984375
       },
       "repeats": 101,
       "calls_per_repeat": 4096,
@@ -12871,9 +12872,9 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 65.2008056640625,
-        "p10": 64.534423828125,
-        "p90": 67.5557861328125
+        "median": 65.2618408203125,
+        "p10": 64.7684326171875,
+        "p90": 71.10595703125
       },
       "repeats": 101,
       "calls_per_repeat": 8192,
@@ -12889,9 +12890,9 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 74.462890625,
-        "p10": 73.872802734375,
-        "p90": 78.2470703125
+        "median": 74.330810546875,
+        "p10": 73.74072265625,
+        "p90": 82.600830078125
       },
       "repeats": 101,
       "calls_per_repeat": 4096,
@@ -12907,12 +12908,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 86.49390698831135,
-        "p10": 85.98607311614026,
-        "p90": 91.08430738622232
+        "median": 86.3037109375,
+        "p10": 85.693359375,
+        "p90": 93.98388671875
       },
       "repeats": 101,
-      "calls_per_repeat": 4021,
+      "calls_per_repeat": 4096,
       "checked_against_reference": 8.165305856522915e-16
     },
     {
@@ -12925,12 +12926,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 1443.9834024896265,
-        "p10": 1440.871369294606,
-        "p90": 1528.8755186721992
+        "median": 1406.0859375,
+        "p10": 1395.99609375,
+        "p90": 1534.015625
       },
       "repeats": 101,
-      "calls_per_repeat": 241,
+      "calls_per_repeat": 256,
       "checked_against_reference": 1.2391632064457994e-15
     },
     {
@@ -12943,12 +12944,12 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 8401.785714285714,
-        "p10": 8382.92857142857,
-        "p90": 8996.02380952381
+        "median": 8415.755555555555,
+        "p10": 8400.0,
+        "p90": 9217.577777777778
       },
       "repeats": 101,
-      "calls_per_repeat": 42,
+      "calls_per_repeat": 45,
       "checked_against_reference": 1.1236240878206465e-15
     },
     {
@@ -12961,12 +12962,12 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 8708.341463414634,
-        "p10": 8660.585365853658,
-        "p90": 9363.829268292682
+        "median": 8728.227272727274,
+        "p10": 8673.295454545456,
+        "p90": 9481.068181818182
       },
       "repeats": 101,
-      "calls_per_repeat": 41,
+      "calls_per_repeat": 44,
       "checked_against_reference": 1.1236240878206465e-15
     },
     {
@@ -12979,9 +12980,9 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 19165.178571428572,
-        "p10": 18900.285714285714,
-        "p90": 21055.071428571428
+        "median": 19364.571428571428,
+        "p10": 18944.928571428572,
+        "p90": 21425.607142857145
       },
       "repeats": 101,
       "calls_per_repeat": 28,
@@ -12997,9 +12998,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 227771.0,
-        "p10": 225521.0,
-        "p90": 240042.0
+        "median": 223167.0,
+        "p10": 220666.5,
+        "p90": 247312.49999999997
       },
       "repeats": 101,
       "calls_per_repeat": 2,
@@ -13015,12 +13016,12 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 26734.818181818184,
-        "p10": 26575.72727272727,
-        "p90": 28571.999999999996
+        "median": 26798.583333333336,
+        "p10": 26510.416666666668,
+        "p90": 30076.333333333336
       },
       "repeats": 101,
-      "calls_per_repeat": 11,
+      "calls_per_repeat": 12,
       "checked_against_reference": 2.940474057925072e-15
     },
     {
@@ -13033,12 +13034,12 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 30920.900000000005,
-        "p10": 30670.8,
-        "p90": 33175.0
+        "median": 30443.181818181816,
+        "p10": 30265.18181818182,
+        "p90": 33644.0
       },
       "repeats": 101,
-      "calls_per_repeat": 10,
+      "calls_per_repeat": 11,
       "checked_against_reference": 2.940474057925072e-15
     },
     {
@@ -13051,12 +13052,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 236.52435723951285,
-        "p10": 235.36874154262517,
-        "p90": 242.2192151556157
+        "median": 238.3445645263827,
+        "p10": 235.77558804831534,
+        "p90": 260.4634456452638
       },
       "repeats": 101,
-      "calls_per_repeat": 1478,
+      "calls_per_repeat": 1573,
       "checked_against_reference": 6.484742647846939e-16
     },
     {
@@ -13069,12 +13070,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 183.6109750122489,
-        "p10": 182.58990690837825,
-        "p90": 190.00097991180792
+        "median": 183.976401179941,
+        "p10": 182.31710914454277,
+        "p90": 203.53982300884954
       },
       "repeats": 101,
-      "calls_per_repeat": 2041,
+      "calls_per_repeat": 2034,
       "checked_against_reference": 6.484742647846939e-16
     },
     {
@@ -13087,12 +13088,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 112.32256990679096,
-        "p10": 111.93408788282291,
-        "p90": 119.20206391478028
+        "median": 113.05639913232105,
+        "p10": 112.37217229625038,
+        "p90": 124.65137898977379
       },
       "repeats": 101,
-      "calls_per_repeat": 3004,
+      "calls_per_repeat": 3227,
       "checked_against_reference": 6.484742647846939e-16
     },
     {
@@ -13105,12 +13106,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 281.3181818181818,
-        "p10": 280.13392857142856,
-        "p90": 286.39042207792204
+        "median": 282.8611320754717,
+        "p10": 281.35245283018867,
+        "p90": 312.7358490566038
       },
       "repeats": 101,
-      "calls_per_repeat": 1232,
+      "calls_per_repeat": 1325,
       "checked_against_reference": 6.484742647846939e-16
     },
     {
@@ -13123,12 +13124,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 7438.354166666666,
-        "p10": 7400.166666666666,
-        "p90": 7605.895833333333
+        "median": 7238.207547169812,
+        "p10": 7195.754716981132,
+        "p90": 7903.301886792452
       },
       "repeats": 101,
-      "calls_per_repeat": 48,
+      "calls_per_repeat": 53,
       "checked_against_reference": 1.1502575142985462e-15
     },
     {
@@ -13141,12 +13142,12 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 31787.5,
-        "p10": 31733.299999999996,
-        "p90": 32408.399999999998
+        "median": 31897.727272727272,
+        "p10": 31799.272727272724,
+        "p90": 35553.090909090904
       },
       "repeats": 101,
-      "calls_per_repeat": 10,
+      "calls_per_repeat": 11,
       "checked_against_reference": 9.866463721776034e-16
     },
     {
@@ -13159,12 +13160,12 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 33810.11111111111,
-        "p10": 33689.88888888889,
-        "p90": 34351.88888888889
+        "median": 33975.0,
+        "p10": 33783.299999999996,
+        "p90": 37675.0
       },
       "repeats": 101,
-      "calls_per_repeat": 9,
+      "calls_per_repeat": 10,
       "checked_against_reference": 9.866463721776034e-16
     },
     {
@@ -13177,9 +13178,9 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 91281.25,
-        "p10": 90229.25,
-        "p90": 93198.0
+        "median": 92489.75,
+        "p10": 91593.75,
+        "p90": 100781.25
       },
       "repeats": 101,
       "calls_per_repeat": 4,
@@ -13195,9 +13196,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 1351792.0,
-        "p10": 1305541.0,
-        "p90": 1413000.0
+        "median": 1410083.0,
+        "p10": 1355000.0,
+        "p90": 1485166.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -13213,9 +13214,9 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 129750.00000000001,
-        "p10": 129319.33333333331,
-        "p90": 132944.66666666666
+        "median": 130514.0,
+        "p10": 129861.0,
+        "p90": 143138.6666666667
       },
       "repeats": 101,
       "calls_per_repeat": 3,
@@ -13231,9 +13232,9 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 144055.3333333333,
-        "p10": 143208.3333333333,
-        "p90": 147277.66666666666
+        "median": 144194.66666666666,
+        "p10": 143361.0,
+        "p90": 158097.33333333334
       },
       "repeats": 101,
       "calls_per_repeat": 3,
@@ -13249,12 +13250,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 17.508089500860585,
-        "p10": 17.503384968445207,
-        "p90": 17.852323580034422
+        "median": 17.50961442163245,
+        "p10": 17.505408112168254,
+        "p90": 19.74416624937406
       },
       "repeats": 101,
-      "calls_per_repeat": 17430,
+      "calls_per_repeat": 19970,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -13267,12 +13268,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 14.301079863269111,
-        "p10": 14.299448415164699,
-        "p90": 14.626398384089496
+        "median": 14.3041603351267,
+        "p10": 14.300710501457965,
+        "p90": 15.678261940942134
       },
       "repeats": 101,
-      "calls_per_repeat": 25744,
+      "calls_per_repeat": 24349,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -13285,12 +13286,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 15.287742048541137,
-        "p10": 15.285902041531587,
-        "p90": 15.703977919915886
+        "median": 15.29022095821483,
+        "p10": 15.2847954495734,
+        "p90": 17.512579304309778
       },
       "repeats": 101,
-      "calls_per_repeat": 22826,
+      "calls_per_repeat": 22855,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -13303,12 +13304,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 15.288647607372706,
-        "p10": 15.285013790989888,
-        "p90": 15.607898078017598
+        "median": 15.289606056078489,
+        "p10": 15.28547238408287,
+        "p90": 16.829324169530356
       },
       "repeats": 101,
-      "calls_per_repeat": 22841,
+      "calls_per_repeat": 20079,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -13321,12 +13322,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 208.78169856459328,
-        "p10": 208.58253588516746,
-        "p90": 212.34569377990434
+        "median": 208.8042831647829,
+        "p10": 208.48185603807258,
+        "p90": 234.656751933373
       },
       "repeats": 101,
-      "calls_per_repeat": 1672,
+      "calls_per_repeat": 1681,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -13339,9 +13340,9 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 799.560546875,
-        "p10": 798.501953125,
-        "p90": 816.326171875
+        "median": 800.130859375,
+        "p10": 798.50390625,
+        "p90": 883.7890625
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -13357,9 +13358,9 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 799.154296875,
-        "p10": 796.630859375,
-        "p90": 852.701171875
+        "median": 804.037109375,
+        "p10": 798.2578125,
+        "p90": 896.892578125
       },
       "repeats": 101,
       "calls_per_repeat": 512,
@@ -13375,12 +13376,12 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 1683.5106382978724,
-        "p10": 1681.5159574468084,
-        "p90": 1730.494680851064
+        "median": 1691.425120772947,
+        "p10": 1688.2028985507245,
+        "p90": 1863.1256038647346
       },
       "repeats": 101,
-      "calls_per_repeat": 188,
+      "calls_per_repeat": 207,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -13393,9 +13394,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 16933.59375,
-        "p10": 16899.71875,
-        "p90": 17795.5625
+        "median": 17243.5,
+        "p10": 16967.4375,
+        "p90": 19083.34375
       },
       "repeats": 101,
       "calls_per_repeat": 32,
@@ -13411,12 +13412,12 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 1822.8638743455497,
-        "p10": 1821.5549738219895,
-        "p90": 1871.9476439790578
+        "median": 1819.606936416185,
+        "p10": 1816.9595375722542,
+        "p90": 1888.728323699422
       },
       "repeats": 101,
-      "calls_per_repeat": 191,
+      "calls_per_repeat": 173,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -13429,12 +13430,12 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 3139.883928571429,
-        "p10": 3085.1875,
-        "p90": 3228.7946428571427
+        "median": 3118.0526315789475,
+        "p10": 3074.561403508772,
+        "p90": 3426.535087719298
       },
       "repeats": 101,
-      "calls_per_repeat": 112,
+      "calls_per_repeat": 114,
       "checked_against_reference": 3.8641764165798906e-16
     },
     {
@@ -13447,12 +13448,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 40.732202183198865,
-        "p10": 40.71748932130992,
-        "p90": 41.765543426673
+        "median": 40.7257328990228,
+        "p10": 40.71661237785016,
+        "p90": 44.919435396308366
       },
       "repeats": 101,
-      "calls_per_repeat": 8428,
+      "calls_per_repeat": 9210,
       "checked_against_reference": 2.489600459239453e-16
     },
     {
@@ -13465,12 +13466,12 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 35.63780972774549,
-        "p10": 35.62934638523504,
-        "p90": 36.16039563577037
+        "median": 35.641250365176745,
+        "p10": 35.629077806991916,
+        "p90": 39.71496737754406
       },
       "repeats": 101,
-      "calls_per_repeat": 9807,
+      "calls_per_repeat": 10269,
       "checked_against_reference": 2.489600459239453e-16
     },
     {
@@ -13483,12 +13484,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 37.2739580002132,
-        "p10": 37.26500373094553,
-        "p90": 39.259354013431405
+        "median": 37.2772216796875,
+        "p10": 37.261962890625,
+        "p90": 40.262939453125
       },
       "repeats": 101,
-      "calls_per_repeat": 9381,
+      "calls_per_repeat": 8192,
       "checked_against_reference": 2.489600459239453e-16
     },
     {
@@ -13501,12 +13502,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 36.99291005291005,
-        "p10": 36.979682539682535,
-        "p90": 38.97259259259259
+        "median": 36.99142181029383,
+        "p10": 36.983139420232696,
+        "p90": 40.450601459278246
       },
       "repeats": 101,
-      "calls_per_repeat": 9450,
+      "calls_per_repeat": 10142,
       "checked_against_reference": 2.489600459239453e-16
     },
     {
@@ -13519,12 +13520,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 670.08,
-        "p10": 665.0,
-        "p90": 683.1752380952381
+        "median": 670.2987012987013,
+        "p10": 665.1966604823747,
+        "p90": 745.2838589981448
       },
       "repeats": 101,
-      "calls_per_repeat": 525,
+      "calls_per_repeat": 539,
       "checked_against_reference": 2.6712262849673523e-16
     },
     {
@@ -13537,12 +13538,12 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 3898.144444444444,
-        "p10": 3875.0,
-        "p90": 3965.277777777778
+        "median": 3900.773195876289,
+        "p10": 3880.577319587629,
+        "p90": 4355.247422680412
       },
       "repeats": 101,
-      "calls_per_repeat": 90,
+      "calls_per_repeat": 97,
       "checked_against_reference": 2.9799644741495666e-16
     },
     {
@@ -13555,12 +13556,12 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 3966.292134831461,
-        "p10": 3961.6179775280903,
-        "p90": 4085.2022471910113
+        "median": 3974.9139784946237,
+        "p10": 3961.9139784946237,
+        "p90": 4311.8279569892475
       },
       "repeats": 101,
-      "calls_per_repeat": 89,
+      "calls_per_repeat": 93,
       "checked_against_reference": 2.9799644741495666e-16
     },
     {
@@ -13573,9 +13574,9 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 8227.697674418605,
-        "p10": 8222.883720930231,
-        "p90": 8422.465116279069
+        "median": 8240.32558139535,
+        "p10": 8216.06976744186,
+        "p90": 8932.186046511626
       },
       "repeats": 101,
       "calls_per_repeat": 43,
@@ -13591,9 +13592,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 83760.5,
-        "p10": 83385.25,
-        "p90": 85604.25
+        "median": 83958.5,
+        "p10": 83135.25,
+        "p90": 91427.25
       },
       "repeats": 101,
       "calls_per_repeat": 4,
@@ -13609,12 +13610,12 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 8103.227272727273,
-        "p10": 8098.499999999999,
-        "p90": 8242.431818181818
+        "median": 8148.2558139534885,
+        "p10": 8132.767441860466,
+        "p90": 8739.348837209302
       },
       "repeats": 101,
-      "calls_per_repeat": 44,
+      "calls_per_repeat": 43,
       "checked_against_reference": 2.9799644741495666e-16
     },
     {
@@ -13627,9 +13628,9 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 12954.4375,
-        "p10": 12916.6875,
-        "p90": 13548.1875
+        "median": 13079.40625,
+        "p10": 12923.1875,
+        "p90": 14341.125
       },
       "repeats": 101,
       "calls_per_repeat": 32,
@@ -13645,12 +13646,12 @@
       "route": "Hyperdual::from_slice",
       "documented": true,
       "ns": {
-        "median": 157.68920621587569,
-        "p10": 156.8845023099538,
-        "p90": 160.29693406131878
+        "median": 158.38411458333331,
+        "p10": 157.82335069444446,
+        "p90": 175.4921875
       },
       "repeats": 101,
-      "calls_per_repeat": 2381,
+      "calls_per_repeat": 2304,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -13663,9 +13664,9 @@
       "route": "differentiate1_vec",
       "documented": true,
       "ns": {
-        "median": 105.24465691788527,
-        "p10": 105.16282339707537,
-        "p90": 108.29105736782901
+        "median": 105.36192350956131,
+        "p10": 105.05708661417322,
+        "p90": 116.5868953880765
       },
       "repeats": 101,
       "calls_per_repeat": 3556,
@@ -13681,12 +13682,12 @@
       "route": "DualSVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 114.75662353666051,
-        "p10": 114.66697473813925,
-        "p90": 116.61799137399876
+        "median": 114.85485391140433,
+        "p10": 114.6716933710336,
+        "p90": 126.97675149230287
       },
       "repeats": 101,
-      "calls_per_repeat": 3246,
+      "calls_per_repeat": 3183,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -13699,12 +13700,12 @@
       "route": "gradient",
       "documented": true,
       "ns": {
-        "median": 112.87537537537537,
-        "p10": 112.8129129129129,
-        "p90": 116.06606606606607
+        "median": 112.89475476839237,
+        "p10": 112.80926430517711,
+        "p90": 123.28303814713898
       },
       "repeats": 101,
-      "calls_per_repeat": 3330,
+      "calls_per_repeat": 2936,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -13717,12 +13718,12 @@
       "route": "differentiate2_vec",
       "documented": true,
       "ns": {
-        "median": 5580.818181818182,
-        "p10": 5554.30303030303,
-        "p90": 5684.348484848485
+        "median": 5455.882352941177,
+        "p10": 5431.367647058823,
+        "p90": 6064.338235294117
       },
       "repeats": 101,
-      "calls_per_repeat": 66,
+      "calls_per_repeat": 68,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -13735,12 +13736,12 @@
       "route": "Dual2SVec64 seeded by hand",
       "documented": false,
       "ns": {
-        "median": 23988.866666666665,
-        "p10": 23966.666666666668,
-        "p90": 24355.6
+        "median": 24006.0,
+        "p10": 23952.35714285714,
+        "p90": 26904.714285714283
       },
       "repeats": 101,
-      "calls_per_repeat": 15,
+      "calls_per_repeat": 14,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -13753,12 +13754,12 @@
       "route": "hessian",
       "documented": true,
       "ns": {
-        "median": 23058.333333333332,
-        "p10": 23022.2,
-        "p90": 23566.666666666664
+        "median": 22928.571428571428,
+        "p10": 22854.14285714286,
+        "p90": 25699.428571428572
       },
       "repeats": 101,
-      "calls_per_repeat": 15,
+      "calls_per_repeat": 14,
       "checked_against_reference": 3.0127827586103626e-16
     },
     {
@@ -13771,9 +13772,9 @@
       "route": "differentiate3_vec",
       "documented": true,
       "ns": {
-        "median": 58736.16666666667,
-        "p10": 58555.5,
-        "p90": 61458.33333333333
+        "median": 59020.833333333336,
+        "p10": 58597.333333333336,
+        "p90": 66548.66666666667
       },
       "repeats": 101,
       "calls_per_repeat": 6,
@@ -13789,9 +13790,9 @@
       "route": "DualSVec64 nested in Dual2SVec",
       "documented": false,
       "ns": {
-        "median": 855125.0,
-        "p10": 798708.0,
-        "p90": 887916.0
+        "median": 869625.0,
+        "p10": 801834.0,
+        "p90": 940791.0
       },
       "repeats": 101,
       "calls_per_repeat": 1,
@@ -13807,9 +13808,9 @@
       "route": "HyperHyperDual64 seeded per entry",
       "documented": false,
       "ns": {
-        "median": 63909.66666666667,
-        "p10": 63812.5,
-        "p90": 65305.50000000001
+        "median": 63895.83333333333,
+        "p10": 63770.833333333336,
+        "p90": 69673.66666666666
       },
       "repeats": 101,
       "calls_per_repeat": 6,
@@ -13825,9 +13826,9 @@
       "route": "third_partial_derivative_vec per entry",
       "documented": true,
       "ns": {
-        "median": 81791.6,
-        "p10": 81583.2,
-        "p90": 85416.8
+        "median": 81858.40000000001,
+        "p10": 81408.4,
+        "p90": 92033.4
       },
       "repeats": 101,
       "calls_per_repeat": 5,
@@ -13841,9 +13842,9 @@
       "workload": "fit",
       "n": 6,
       "ns": {
-        "median": 77.117919921875,
-        "p10": 76.59912109375,
-        "p90": 81.0546875
+        "median": 76.9755859375,
+        "p10": 76.416015625,
+        "p90": 85.703369140625
       },
       "repeats": 101
     },
@@ -13853,9 +13854,9 @@
       "workload": "fit",
       "n": 9,
       "ns": {
-        "median": 118.29690984389934,
-        "p10": 117.89837527875119,
-        "p90": 122.75661038547308
+        "median": 118.6648717136522,
+        "p10": 118.0839404497941,
+        "p90": 129.32910991447577
       },
       "repeats": 101
     },
@@ -13865,9 +13866,9 @@
       "workload": "fit",
       "n": 15,
       "ns": {
-        "median": 196.65354330708664,
-        "p10": 194.99160104986876,
-        "p90": 214.89501312335958
+        "median": 195.6026058631922,
+        "p10": 194.38110749185668,
+        "p90": 215.33680781758957
       },
       "repeats": 101
     },
@@ -13877,9 +13878,9 @@
       "workload": "orbit",
       "n": 6,
       "ns": {
-        "median": 2.73736572265625,
-        "p10": 2.7364044189453125,
-        "p90": 2.7821884155273438
+        "median": 2.7704238891601562,
+        "p10": 2.73736572265625,
+        "p90": 3.1162948608398438
       },
       "repeats": 101
     },
@@ -13889,9 +13890,9 @@
       "workload": "orbit",
       "n": 9,
       "ns": {
-        "median": 6.7302300599767255,
-        "p10": 6.692167218691254,
-        "p90": 6.895085489213141
+        "median": 6.732087925519996,
+        "p10": 6.725304051989325,
+        "p90": 7.3186383360156455
       },
       "repeats": 101
     },
@@ -13901,9 +13902,9 @@
       "workload": "orbit",
       "n": 15,
       "ns": {
-        "median": 7.2491766422781865,
-        "p10": 7.195752065789734,
-        "p90": 7.450490070404481
+        "median": 7.245333026042867,
+        "p10": 7.194111546439272,
+        "p90": 7.92473304140739
       },
       "repeats": 101
     },
@@ -13913,9 +13914,9 @@
       "workload": "rosen",
       "n": 6,
       "ns": {
-        "median": 2.6594275342281213,
-        "p10": 2.6529257864845897,
-        "p90": 2.7838044796120225
+        "median": 2.660068791886813,
+        "p10": 2.653863338179497,
+        "p90": 2.89174142760895
       },
       "repeats": 101
     },
@@ -13925,9 +13926,9 @@
       "workload": "rosen",
       "n": 9,
       "ns": {
-        "median": 4.174873352050781,
-        "p10": 4.172325134277344,
-        "p90": 4.3150634765625
+        "median": 4.1751861572265625,
+        "p10": 4.172637939453125,
+        "p90": 4.5979766845703125
       },
       "repeats": 101
     },
@@ -13937,9 +13938,9 @@
       "workload": "rosen",
       "n": 15,
       "ns": {
-        "median": 7.567373440194786,
-        "p10": 7.554692096986912,
-        "p90": 7.830313482804098
+        "median": 7.574687991502747,
+        "p10": 7.5482974855485425,
+        "p90": 8.292154339522439
       },
       "repeats": 101
     },
@@ -13949,9 +13950,9 @@
       "workload": "fit",
       "n": 6,
       "ns": {
-        "median": 77.2705078125,
-        "p10": 76.8330078125,
-        "p90": 78.409912109375
+        "median": 77.3212890625,
+        "p10": 76.853515625,
+        "p90": 87.65673828125
       },
       "repeats": 101
     },
@@ -13961,9 +13962,9 @@
       "workload": "fit",
       "n": 9,
       "ns": {
-        "median": 118.85048231511254,
-        "p10": 117.75176848874598,
-        "p90": 123.4192926045016
+        "median": 120.26043024771838,
+        "p10": 119.09224250325944,
+        "p90": 135.02281616688396
       },
       "repeats": 101
     },
@@ -13973,9 +13974,9 @@
       "workload": "fit",
       "n": 15,
       "ns": {
-        "median": 196.9653725078699,
-        "p10": 195.32633788037774,
-        "p90": 216.59706190975865
+        "median": 196.40978432403998,
+        "p10": 195.40189374013676,
+        "p90": 216.39926354550238
       },
       "repeats": 101
     },
@@ -13985,9 +13986,9 @@
       "workload": "orbit",
       "n": 6,
       "ns": {
-        "median": 2.739565906650205,
-        "p10": 2.7377395293791045,
-        "p90": 2.8044022997742597
+        "median": 2.739150426976133,
+        "p10": 2.736719947449091,
+        "p90": 2.994920078826363
       },
       "repeats": 101
     },
@@ -13997,9 +13998,9 @@
       "workload": "orbit",
       "n": 9,
       "ns": {
-        "median": 6.673200607024137,
-        "p10": 6.629534614828733,
-        "p90": 6.809455846220552
+        "median": 6.626153021094029,
+        "p10": 6.604540579191991,
+        "p90": 7.312155881301394
       },
       "repeats": 101
     },
@@ -14009,9 +14010,9 @@
       "workload": "orbit",
       "n": 15,
       "ns": {
-        "median": 7.183062681415235,
-        "p10": 6.99511649799953,
-        "p90": 7.254157841060642
+        "median": 7.1625863864432455,
+        "p10": 7.086055097983528,
+        "p90": 8.02802234213765
       },
       "repeats": 101
     },
@@ -14021,9 +14022,9 @@
       "workload": "rosen",
       "n": 6,
       "ns": {
-        "median": 2.6594772338867188,
-        "p10": 2.6508941650390625,
-        "p90": 2.7516708374023438
+        "median": 2.660962377220666,
+        "p10": 2.6544519697883056,
+        "p90": 2.86633098117088
       },
       "repeats": 101
     },
@@ -14033,225 +14034,225 @@
       "workload": "rosen",
       "n": 9,
       "ns": {
-        "median": 4.179634094238281,
-        "p10": 4.176460266113281,
-        "p90": 4.379905700683594
-      },
-      "repeats": 101
-    },
-    {
-      "platform": "apple-m3-max",
-      "profile": "cgu1",
-      "workload": "rosen",
-      "n": 15,
-      "ns": {
-        "median": 7.584022713810078,
-        "p10": 7.578916191760116,
-        "p90": 7.746593949792674
-      },
-      "repeats": 101
-    },
-    {
-      "platform": "apple-m3-max",
-      "profile": "lto",
-      "workload": "fit",
-      "n": 6,
-      "ns": {
-        "median": 76.74169921875,
-        "p10": 76.385498046875,
-        "p90": 77.87060546875
-      },
-      "repeats": 101
-    },
-    {
-      "platform": "apple-m3-max",
-      "profile": "lto",
-      "workload": "fit",
-      "n": 9,
-      "ns": {
-        "median": 119.61206062560464,
-        "p10": 118.98065140277329,
-        "p90": 121.33182844243792
-      },
-      "repeats": 101
-    },
-    {
-      "platform": "apple-m3-max",
-      "profile": "lto",
-      "workload": "fit",
-      "n": 15,
-      "ns": {
-        "median": 197.93815513626834,
-        "p10": 195.51415094339623,
-        "p90": 218.2038784067086
-      },
-      "repeats": 101
-    },
-    {
-      "platform": "apple-m3-max",
-      "profile": "lto",
-      "workload": "orbit",
-      "n": 6,
-      "ns": {
-        "median": 2.738311767578125,
-        "p10": 2.7364120483398438,
-        "p90": 2.8092041015625
-      },
-      "repeats": 101
-    },
-    {
-      "platform": "apple-m3-max",
-      "profile": "lto",
-      "workload": "orbit",
-      "n": 9,
-      "ns": {
-        "median": 6.618591837815884,
-        "p10": 6.605347272502517,
-        "p90": 6.799618556518975
-      },
-      "repeats": 101
-    },
-    {
-      "platform": "apple-m3-max",
-      "profile": "lto",
-      "workload": "orbit",
-      "n": 15,
-      "ns": {
-        "median": 7.039061769928044,
-        "p10": 6.9970096252686655,
-        "p90": 7.750827025511636
-      },
-      "repeats": 101
-    },
-    {
-      "platform": "apple-m3-max",
-      "profile": "lto",
-      "workload": "rosen",
-      "n": 6,
-      "ns": {
-        "median": 2.6609894163379963,
-        "p10": 2.658031382118435,
-        "p90": 2.704437760690066
-      },
-      "repeats": 101
-    },
-    {
-      "platform": "apple-m3-max",
-      "profile": "lto",
-      "workload": "rosen",
-      "n": 9,
-      "ns": {
-        "median": 4.174552917480469,
-        "p10": 4.170417785644531,
-        "p90": 4.3064727783203125
-      },
-      "repeats": 101
-    },
-    {
-      "platform": "apple-m3-max",
-      "profile": "lto",
-      "workload": "rosen",
-      "n": 15,
-      "ns": {
-        "median": 7.53779040275946,
-        "p10": 7.521720604646443,
-        "p90": 7.689966521253932
-      },
-      "repeats": 101
-    },
-    {
-      "platform": "apple-m3-max",
-      "profile": "lto-cgu1",
-      "workload": "fit",
-      "n": 6,
-      "ns": {
-        "median": 76.70068359375,
-        "p10": 76.263427734375,
-        "p90": 78.0537109375
-      },
-      "repeats": 101
-    },
-    {
-      "platform": "apple-m3-max",
-      "profile": "lto-cgu1",
-      "workload": "fit",
-      "n": 9,
-      "ns": {
-        "median": 120.53082851637764,
-        "p10": 120.04945407835581,
-        "p90": 121.96242774566474
-      },
-      "repeats": 101
-    },
-    {
-      "platform": "apple-m3-max",
-      "profile": "lto-cgu1",
-      "workload": "fit",
-      "n": 15,
-      "ns": {
-        "median": 205.2281197063806,
-        "p10": 195.72275550536418,
-        "p90": 222.82608695652175
-      },
-      "repeats": 101
-    },
-    {
-      "platform": "apple-m3-max",
-      "profile": "lto-cgu1",
-      "workload": "orbit",
-      "n": 6,
-      "ns": {
-        "median": 2.7376861572265625,
-        "p10": 2.7364044189453125,
-        "p90": 2.7891769409179688
-      },
-      "repeats": 101
-    },
-    {
-      "platform": "apple-m3-max",
-      "profile": "lto-cgu1",
-      "workload": "orbit",
-      "n": 9,
-      "ns": {
-        "median": 6.63549489269317,
-        "p10": 6.605829803893654,
-        "p90": 7.215325479588568
-      },
-      "repeats": 101
-    },
-    {
-      "platform": "apple-m3-max",
-      "profile": "lto-cgu1",
-      "workload": "orbit",
-      "n": 15,
-      "ns": {
-        "median": 7.181896794811542,
-        "p10": 6.997067393552025,
-        "p90": 7.308807218723564
-      },
-      "repeats": 101
-    },
-    {
-      "platform": "apple-m3-max",
-      "profile": "lto-cgu1",
-      "workload": "rosen",
-      "n": 6,
-      "ns": {
-        "median": 2.6619483763530396,
-        "p10": 2.6522123376718234,
-        "p90": 2.703032560585477
-      },
-      "repeats": 101
-    },
-    {
-      "platform": "apple-m3-max",
-      "profile": "lto-cgu1",
-      "workload": "rosen",
-      "n": 9,
-      "ns": {
-        "median": 4.183448791503906,
+        "median": 4.18853759765625,
         "p10": 4.174232482910156,
-        "p90": 4.352882385253906
+        "p90": 4.606880187988281
+      },
+      "repeats": 101
+    },
+    {
+      "platform": "apple-m3-max",
+      "profile": "cgu1",
+      "workload": "rosen",
+      "n": 15,
+      "ns": {
+        "median": 7.57722082643953,
+        "p10": 7.56617031272341,
+        "p90": 8.333843985538328
+      },
+      "repeats": 101
+    },
+    {
+      "platform": "apple-m3-max",
+      "profile": "lto",
+      "workload": "fit",
+      "n": 6,
+      "ns": {
+        "median": 77.301025390625,
+        "p10": 76.741455078125,
+        "p90": 83.658935546875
+      },
+      "repeats": 101
+    },
+    {
+      "platform": "apple-m3-max",
+      "profile": "lto",
+      "workload": "fit",
+      "n": 9,
+      "ns": {
+        "median": 120.73406310367031,
+        "p10": 119.64745653573728,
+        "p90": 130.5270444301352
+      },
+      "repeats": 101
+    },
+    {
+      "platform": "apple-m3-max",
+      "profile": "lto",
+      "workload": "fit",
+      "n": 15,
+      "ns": {
+        "median": 196.4787401574803,
+        "p10": 195.2755905511811,
+        "p90": 217.58530183727035
+      },
+      "repeats": 101
+    },
+    {
+      "platform": "apple-m3-max",
+      "profile": "lto",
+      "workload": "orbit",
+      "n": 6,
+      "ns": {
+        "median": 2.7379989624023438,
+        "p10": 2.7360916137695312,
+        "p90": 3.034271240234375
+      },
+      "repeats": 101
+    },
+    {
+      "platform": "apple-m3-max",
+      "profile": "lto",
+      "workload": "orbit",
+      "n": 9,
+      "ns": {
+        "median": 6.6083657553298245,
+        "p10": 6.603225181768569,
+        "p90": 6.936975159762688
+      },
+      "repeats": 101
+    },
+    {
+      "platform": "apple-m3-max",
+      "profile": "lto",
+      "workload": "orbit",
+      "n": 15,
+      "ns": {
+        "median": 7.1460399324977715,
+        "p10": 6.997516069701739,
+        "p90": 7.744117256679118
+      },
+      "repeats": 101
+    },
+    {
+      "platform": "apple-m3-max",
+      "profile": "lto",
+      "workload": "rosen",
+      "n": 6,
+      "ns": {
+        "median": 2.661898874488404,
+        "p10": 2.656569747612551,
+        "p90": 2.9230260914051844
+      },
+      "repeats": 101
+    },
+    {
+      "platform": "apple-m3-max",
+      "profile": "lto",
+      "workload": "rosen",
+      "n": 9,
+      "ns": {
+        "median": 4.212313477686007,
+        "p10": 4.170819238628363,
+        "p90": 4.635867232171988
+      },
+      "repeats": 101
+    },
+    {
+      "platform": "apple-m3-max",
+      "profile": "lto",
+      "workload": "rosen",
+      "n": 15,
+      "ns": {
+        "median": 7.544454496854054,
+        "p10": 7.529876218283505,
+        "p90": 8.25126454743595
+      },
+      "repeats": 101
+    },
+    {
+      "platform": "apple-m3-max",
+      "profile": "lto-cgu1",
+      "workload": "fit",
+      "n": 6,
+      "ns": {
+        "median": 77.09765625,
+        "p10": 76.35498046875,
+        "p90": 83.882568359375
+      },
+      "repeats": 101
+    },
+    {
+      "platform": "apple-m3-max",
+      "profile": "lto-cgu1",
+      "workload": "fit",
+      "n": 9,
+      "ns": {
+        "median": 120.13039278815195,
+        "p10": 119.54024468770122,
+        "p90": 129.77559562137796
+      },
+      "repeats": 101
+    },
+    {
+      "platform": "apple-m3-max",
+      "profile": "lto-cgu1",
+      "workload": "fit",
+      "n": 15,
+      "ns": {
+        "median": 197.08315789473684,
+        "p10": 195.32894736842104,
+        "p90": 223.1578947368421
+      },
+      "repeats": 101
+    },
+    {
+      "platform": "apple-m3-max",
+      "profile": "lto-cgu1",
+      "workload": "orbit",
+      "n": 6,
+      "ns": {
+        "median": 2.7386322021484375,
+        "p10": 2.7364120483398438,
+        "p90": 3.0838623046875
+      },
+      "repeats": 101
+    },
+    {
+      "platform": "apple-m3-max",
+      "profile": "lto-cgu1",
+      "workload": "orbit",
+      "n": 9,
+      "ns": {
+        "median": 6.650215992241911,
+        "p10": 6.606858855681919,
+        "p90": 7.251908666137706
+      },
+      "repeats": 101
+    },
+    {
+      "platform": "apple-m3-max",
+      "profile": "lto-cgu1",
+      "workload": "orbit",
+      "n": 15,
+      "ns": {
+        "median": 7.053777257820141,
+        "p10": 6.998657486431023,
+        "p90": 7.554036171151301
+      },
+      "repeats": 101
+    },
+    {
+      "platform": "apple-m3-max",
+      "profile": "lto-cgu1",
+      "workload": "rosen",
+      "n": 6,
+      "ns": {
+        "median": 2.6626353433823584,
+        "p10": 2.6586747878796753,
+        "p90": 2.968586425763377
+      },
+      "repeats": 101
+    },
+    {
+      "platform": "apple-m3-max",
+      "profile": "lto-cgu1",
+      "workload": "rosen",
+      "n": 9,
+      "ns": {
+        "median": 4.2209625244140625,
+        "p10": 4.173591613769531,
+        "p90": 4.671417236328125
       },
       "repeats": 101
     },
@@ -14261,9 +14262,9 @@
       "workload": "rosen",
       "n": 15,
       "ns": {
-        "median": 7.583750989184912,
-        "p10": 7.538096300955705,
-        "p90": 7.755392325954183
+        "median": 7.516100886715499,
+        "p10": 7.505975691414889,
+        "p90": 8.438508207698396
       },
       "repeats": 101
     }
@@ -14275,7 +14276,7 @@
       "top_links_per_ns": 1.3585278498209212,
       "floor": 0.98,
       "kept": 10908,
-      "discarded": 7616
+      "discarded": 7357
     },
     {
       "platform": "apple-m3-max",
@@ -14283,7 +14284,7 @@
       "top_links_per_ns": 1.3585278498209212,
       "floor": 0.98,
       "kept": 10908,
-      "discarded": 12608
+      "discarded": 5940
     },
     {
       "platform": "apple-m3-max",
@@ -14291,7 +14292,7 @@
       "top_links_per_ns": 1.3561829614104304,
       "floor": 0.98,
       "kept": 10908,
-      "discarded": 22898
+      "discarded": 5561
     },
     {
       "platform": "apple-m3-max",
@@ -14299,7 +14300,7 @@
       "top_links_per_ns": 1.3585278498209212,
       "floor": 0.98,
       "kept": 10908,
-      "discarded": 18422
+      "discarded": 5967
     }
   ],
   "memory": [
@@ -14827,7 +14828,7 @@
       "order": 3,
       "crate": "num-dual",
       "route": "third_partial_derivative_vec per entry",
-      "stack_bytes": 22264,
+      "stack_bytes": 22248,
       "floor_bytes": 104,
       "heap_bytes": 21504
     },
@@ -15091,7 +15092,7 @@
       "order": 3,
       "crate": "num-dual",
       "route": "third_partial_derivative_vec per entry",
-      "stack_bytes": 292840,
+      "stack_bytes": 292696,
       "floor_bytes": 104,
       "heap_bytes": 652800
     },
@@ -18391,7 +18392,7 @@
       "order": 3,
       "crate": "num-dual",
       "route": "third_partial_derivative_vec per entry",
-      "stack_bytes": 21888,
+      "stack_bytes": 21880,
       "floor_bytes": 104,
       "heap_bytes": 21504
     },

@@ -152,11 +152,11 @@ Apple M3 Max (macOS 26.6.2, aarch64):
 
 | Time, peak stack | First order | Second order | Third order |
 |---|---|---|---|
-| hyperjet | 124 ns, 872 B | 1.2 µs, 8.1 kB | 19.6 µs, 35.1 kB |
-| num-dual | 244 ns, 1.7 kB | 9.9 µs, 28.0 kB | 35.8 µs, 22.0 kB |
-| hyperdual | 89 ns, 952 B | - | - |
+| hyperjet | 125 ns, 872 B | 1.2 µs, 8.1 kB | 19.8 µs, 35.1 kB |
+| num-dual | 244 ns, 1.7 kB | 9.9 µs, 28.0 kB | 35.9 µs, 22.0 kB |
+| hyperdual | 90 ns, 952 B | - | - |
 
-Known limits: a first-order call with 15 inputs takes 287 ns with hyperjet and 113 ns with hyperdual on the Apple M3 Max; the third-order call that needs the most stack takes 588 kB with hyperjet and 294 kB with num-dual.
+Known limits: a first-order call with 15 inputs takes 286 ns with hyperjet and 113 ns with hyperdual on the Apple M3 Max; the third-order call that needs the most stack takes 588 kB with hyperjet and 294 kB with num-dual.
 
 hyperjet 1.16.0, hyperdual 1.5.0, num-dual 0.16.0, rustc 1.93.1. The method, every case and the other build profiles: <https://github.com/Empyrean-Dynamics/nolan/tree/release/evidence>
 <!-- evidence:end -->
