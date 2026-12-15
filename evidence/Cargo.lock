@@ -113,7 +113,7 @@ dependencies = [
 
 [[package]]
 name = "hyperjet"
-version = "1.16.0-dev"
+version = "1.16.0"
 
 [[package]]
 name = "hyperjet-evidence"

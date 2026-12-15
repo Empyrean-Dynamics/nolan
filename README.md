@@ -56,7 +56,7 @@ Taylor maps are the same problem.
 
 ```toml
 [dependencies]
-hyperjet = "1.15.0"
+hyperjet = "1.16.0"
 ```
 
 The crate is [`hyperjet`](https://crates.io/crates/hyperjet); it is developed
