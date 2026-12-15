@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "nolan (hyperjet): const-generic forward-mode automatic differentiation"
+title: "hyperjet: const-generic forward-mode automatic differentiation"
 authors:
   - family-names: Moeyens
     given-names: Joachim
     orcid: "https://orcid.org/0000-0001-5820-3925"
-version: 1.15.0
-date-released: 2026-09-13
+version: 1.16.0
+date-released: 2026-12-15
 url: "https://github.com/Empyrean-Dynamics/nolan"
 repository-code: "https://github.com/Empyrean-Dynamics/nolan"
 license: BSD-3-Clause

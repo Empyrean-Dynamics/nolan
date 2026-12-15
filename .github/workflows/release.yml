@@ -6,11 +6,14 @@ on:
       - "v*"
 
 permissions:
-  contents: write
+  contents: read
 
+# Three jobs, one after the other: publish to crates.io, create the GitHub
+# Release, move the `release` branch. A job that failed is run again by itself
+# ("Re-run failed jobs"), on the same tag.
 jobs:
-  release:
-    name: Create Release
+  publish:
+    name: Publish to crates.io
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -41,8 +44,17 @@ jobs:
       - name: Build
         run: cargo build --release
 
+      # Also holds the plugin's version to Cargo.toml: the `release` branch
+      # serves the plugin from the tagged commit as it is.
       - name: Test
         run: cargo test --release
+
+      # The accuracy and timing tables in the README and in the skill must be
+      # those of the sources that are published. On a tagged version this
+      # fails unless evidence/results holds a file for it, measured on the
+      # same `src/`.
+      - name: Check the published evidence is for this version
+        run: cargo test --release --manifest-path evidence/Cargo.toml
 
       # Publish to crates.io as `hyperjet`. `cargo publish` does its own
       # from-scratch tarball-then-build verification, so packaging errors
@@ -75,6 +87,14 @@ jobs:
             cargo publish
           fi
 
+  # ── Create GitHub Release ───────────────────────────────────────
+  release:
+    name: Create GitHub Release
+    needs: [publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -102,3 +122,36 @@ jobs:
       # `VALIDATION_DISPATCH_TOKEN` is consequently unused in this repo
       # and can be removed from its secrets. See the "Triggers" doc
       # block in empyrean-validation/.github/workflows/validation.yml.
+
+  # ── Move the `release` branch to this tag ───────────────────────
+  # Everything a coding agent installs or reads about hyperjet is served from
+  # the `release` branch: the plugin (plugins/hyperjet, through
+  # .claude-plugin/marketplace.json and the plugin directory), the skill and
+  # Context7 (context7.json). So the skill people install documents the
+  # version `cargo add hyperjet` installs. Nothing else writes the branch. A
+  # release moves it here once the version is on crates.io and the GitHub
+  # Release exists; a candidate (vX.Y.Z-rc.N) leaves it alone, since cargo
+  # does not pick a pre-release by default. The push is never forced: a
+  # rejected push means the branch was moved by hand, and the job fails so
+  # that is seen. The first release that runs this job creates the branch.
+  release-branch:
+    name: Move the release branch
+    needs: [release]
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # Full history: from a depth-1 checkout git cannot see that the branch's
+      # current commit is an ancestor of the tag, and rejects the push even
+      # when it is one.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fast-forward release to the tagged commit
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse 'HEAD^{commit}')
+          echo "release -> ${sha} (${GITHUB_REF_NAME})"
+          git push origin "${sha}:refs/heads/release"

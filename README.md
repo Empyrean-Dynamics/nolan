@@ -1,7 +1,7 @@
-<img src="docs/nolan-icon.png" width="140" alt="nolan">
+<img src="docs/nolan-icon.png" width="140" alt="hyperjet">
 
-# nolan (hyperjet)
-Const-generic hyperdual numbers for automatic differentiation in Rust
+# hyperjet
+Gradients, Jacobians, Hessians and third derivatives of ordinary Rust functions
 
 <a href="https://github.com/Empyrean-Dynamics/nolan/actions/workflows/rust.yml"><img src="https://github.com/Empyrean-Dynamics/nolan/actions/workflows/rust.yml/badge.svg" alt="CI"></a>
 <a href="https://crates.io/crates/hyperjet"><img src="https://img.shields.io/crates/v/hyperjet.svg?style=flat-square&label=crates.io" alt="crates.io"></a>
@@ -15,209 +15,233 @@ Const-generic hyperdual numbers for automatic differentiation in Rust
 
 ---
 
-nolan is a **forward-mode automatic differentiation** library built around
-**const-generic, stack-allocated hyperdual numbers** (jets). It provides
-`Jet1<N>` for gradients, `Jet2<N, H>` for full Hessians, and `Jet3<N, H, T>`
-for third-order tensors — all without `Vec` or `Box`, all generic over the
-parameter dimension `N`. The same function body type-checks against `f64`
-(no derivatives), `Jet1` (gradients), `Jet2` (Hessians), or `Jet3` (third-
-order tensors). Linear algebra, statistics, grids, and angle-wrapping
-primitives layered on top compose naturally with any jet order, so an
-orbit-determination solve and its covariance propagation can share the
-same code path.
+hyperjet is a forward-mode automatic differentiation library. It evaluates
+your function on numbers that carry their own derivatives (*jets*, or
+hyper-dual numbers), so the derivatives come from the code that runs: nothing
+is derived by hand, there is no step size, and there is no truncation error.
 
-The library was developed for astrodynamics — orbit determination,
-covariance propagation, close-approach sensitivity analysis — but the
-core types are domain-agnostic and useful anywhere exact, stack-allocated
-forward-mode derivatives matter: optimization, robotics inverse kinematics,
-physics simulation, ML gradient checking, sensitivity in scientific
-computing.
+```rust
+use hyperjet::differentiate::{differentiate1, differentiate1_vec, differentiate2};
+
+// f(x, y) = x y + x², with its gradient
+let (value, grad) = differentiate1([1.5, 2.0], |[x, y]| x * y + x * x);
+assert_eq!((value, grad), (5.25, [5.0, 1.5]));
+
+// A vector function with its Jacobian, jac[output][input]
+let (polar, jac) = differentiate1_vec([3.0, 4.0], |[x, y]| {
+    [(x * x + y * y).sqrt(), y.atan2(x)]
+});
+assert_eq!(polar[0], 5.0);
+assert!((jac[0][1] - 0.8).abs() < 1e-15);
+
+// The full Hessian. 3 inputs, 6 = 3 * 4 / 2 distinct second derivatives
+let (_, _, hess) = differentiate2::<3, 6, _>([1.0, 2.0, 3.0], |[x, y, z]| x * y * z);
+assert_eq!(hess[0][1], 3.0);
+```
+
+- **First, second and third order**, the full Hessian and the full
+  third-order tensor from one evaluation.
+- **One function body** for `f64` and for every order, through one trait.
+- **Fixed-size arrays on the stack**, and no dependencies. `differentiate1`,
+  `differentiate2` and `differentiate3` allocate nothing.
+- **What derivatives are used for**, in the same crate: small linear algebra
+  (also on jets), a Levenberg-Marquardt solver, Gaussian statistics.
+
+It was built for orbit determination and covariance propagation, and nothing
+in the core types is specific to them: Kalman filters, Newton and
+Gauss-Newton solvers, parameter sensitivities through an integrator and
+Taylor maps are the same problem.
 
 ## Installation
 
-The crate is published on crates.io as [`hyperjet`](https://crates.io/crates/hyperjet).
-The repo and internal codename stay `nolan`.
-
 ```toml
 [dependencies]
-hyperjet = "1.15.0"
-```
-```rust
-use hyperjet::jets::Jet1;
+hyperjet = "1.16.0"
 ```
 
-Internal Empyrean callers can alias the dep back to `nolan` so existing
-`use nolan::...` source keeps working unchanged:
+The crate is [`hyperjet`](https://crates.io/crates/hyperjet); it is developed
+in the repository
+[`nolan`](https://github.com/Empyrean-Dynamics/nolan).
 
-```toml
-[dependencies]
-nolan = { package = "hyperjet", version = "1.15.0" }
-```
-```rust,ignore
-use nolan::jets::Jet1;
-```
+## Is it the right crate?
 
-## Types
+It fits when the function is Rust code, the inputs are `f64`, and their number
+is known when the code is compiled and small.
 
-### Jet1\<N\>
+Choose something else for:
 
-First-order jet: tracks a value and its gradient with respect to N parameters.
+- **`no_std`**: hyperjet needs the standard library.
+- **Scalars other than `f64`, sizes known only at run time, or code built on
+  `nalgebra` types**: [`num-dual`](https://crates.io/crates/num-dual) covers
+  these.
+- **Hundreds of inputs and one output**: forward mode costs more with every
+  input; use reverse mode.
 
-```rust
-use hyperjet::jets::Jet1;
+Against a finite difference the gain is accuracy, and no step to choose.
+Against a Jacobian derived by hand it is that the derivative always belongs to
+the code that runs.
 
-// Create a variable seeded at parameter index 0
-let x = Jet1::<3>::variable(2.0, 0);
-let y = Jet1::<3>::variable(3.0, 1);
+### Measured
 
-let f = x * x + y;
-assert_eq!(f.value, 7.0);     // 2² + 3
-assert_eq!(f.grad[0], 4.0);   // ∂f/∂x = 2x = 4
-assert_eq!(f.grad[1], 1.0);   // ∂f/∂y = 1
-```
+<!-- evidence:start -->
+Correct decimal digits of the derivatives against symbolic derivatives evaluated at 60 digits, relative to the largest one of each order once every entry is multiplied by the typical sizes of its inputs. A single entry much smaller than the largest can have fewer. Three functions (an orbital acceleration, a damped-sinusoid fit, a Rosenbrock polynomial) with 6, 9 and 15 inputs make nine cases of 32 points; a cell is the median over the cases.
 
-### Jet2\<N, H\>
+| Digits correct | First order | Second order | Third order |
+|---|---|---|---|
+| hyperjet | 15.7 | 15.4 | 15.3 |
+| num-dual | 15.6 | 15.3 | 15.3 |
+| hyperdual | 15.7 | - | - |
+| finite differences, the best step for each case | 10.1 | 7.5 | 5.1 |
 
-Second-order jet: tracks value, gradient, and the full Hessian matrix
-(stored as a lower-triangular array of size H = N(N+1)/2).
+Time and peak stack of one call that returns the value and every derivative up to the order (the stack includes the returned arrays), on one thread at the processor's full clock, built with plain `cargo build --release`; medians over the nine cases. Each crate runs its quickest route; for num-dual at third order that is HyperHyperDual64 seeded per entry.
 
-```rust
-use hyperjet::jets::{Jet2, hess_size};
+Apple M3 Max (macOS 26.6.2, aarch64):
 
-let x = Jet2::<2, { hess_size(2) }>::variable(2.0, 0);
-let y = Jet2::<2, { hess_size(2) }>::variable(3.0, 1);
+| Time, peak stack | First order | Second order | Third order |
+|---|---|---|---|
+| hyperjet | 125 ns, 872 B | 1.2 µs, 8.1 kB | 19.8 µs, 35.1 kB |
+| num-dual | 244 ns, 1.7 kB | 9.9 µs, 28.0 kB | 35.9 µs, 22.0 kB |
+| hyperdual | 90 ns, 952 B | - | - |
 
-let f = x * x * y;
-// f = x²y, value = 12
-// ∂f/∂x = 2xy = 12, ∂f/∂y = x² = 4
-// ∂²f/∂x² = 2y = 6, ∂²f/∂x∂y = 2x = 4, ∂²f/∂y² = 0
-```
+Known limits: a first-order call with 15 inputs takes 286 ns with hyperjet and 113 ns with hyperdual on the Apple M3 Max; the third-order call that needs the most stack takes 588 kB with hyperjet and 294 kB with num-dual.
 
-### Jet3\<N, H, T\>
+hyperjet 1.16.0, hyperdual 1.5.0, num-dual 0.16.0, rustc 1.93.1. The method, every case and the other build profiles: <https://github.com/Empyrean-Dynamics/nolan/tree/release/evidence>
+<!-- evidence:end -->
 
-Third-order jet: tracks value, gradient, Hessian, and the full third-order
-tensor (stored as a lower-triangular array of size T = N(N+1)(N+2)/6).
+## Write the function once
 
-```rust
-use hyperjet::jets::{Jet3, hess_size, tens_size};
-
-let x = Jet3::<1, { hess_size(1) }, { tens_size(1) }>::variable(1.0, 0);
-let f = x.powi(4);
-// f = x⁴, value = 1
-// df/dx = 4x³ = 4
-// d²f/dx² = 12x² = 12
-// d³f/dx³ = 24x = 24
-assert_eq!(f.tens[0], 24.0);
-```
-
-| Type | Storage (N=6) | Storage (N=9) |
-|------|---------------|---------------|
-| Jet1 | 56 B | 80 B |
-| Jet2 | 224 B | 440 B |
-| Jet3 | 672 B | 1,760 B |
-
-### Type Aliases
+Bound a function with `DifferentiableMath` and it runs on `f64` (no
+derivatives), `Jet1` (gradient), `Jet2` (Hessian) and `Jet3` (third-order
+tensor):
 
 ```rust
-# use hyperjet::jets::{Jet1, Jet2, Jet3};
-type Dual = Jet1<1>;                     // Single-variable first derivative
-type HyperDual = Jet2<2, 3>;            // Two-variable second derivatives
-type HyperHyperDual = Jet3<2, 3, 4>;    // Two-variable third derivatives
-```
+use hyperjet::differentiate::{differentiate1_vec, differentiate2_vec};
+use hyperjet::traits::DifferentiableMath;
 
-## Traits
-
-- **`Differentiable`** — Base trait: `value()`, `constant()`, `variable()`. Implemented for `f64`, `Jet1`, `Jet2`, `Jet3`.
-- **`FirstOrder`** — First derivatives: `grad(i)`. Implemented for `Jet1`, `Jet2`, `Jet3`.
-- **`SecondOrder`** — Second derivatives: `hess(i, j)`. Implemented for `Jet2`, `Jet3`.
-- **`ThirdOrder`** — Third derivatives: `tens(i, j, k)`. Implemented for `Jet3`.
-- **`DifferentiableMath`** — Transcendental functions: `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `exp`, `ln`, `log`, `sqrt`, `powf`, `powi`, `abs`.
-- **`AutoDiff`** — Marker combining `Differentiable`, `FirstOrder`, and `DifferentiableMath` (the surface every jet order shares — `Jet1` implements it, so it does NOT include `SecondOrder`/`ThirdOrder`). Use this as a generic bound for order-agnostic code.
-
-## Generic Programming
-
-Write functions once that work with `f64` (no derivatives), `Jet1` (gradients),
-`Jet2` (Hessians), or `Jet3` (third-order tensors):
-
-```rust
-use hyperjet::traits::AutoDiff;
-
-fn gravity<J: AutoDiff>(x: J, y: J, z: J, mu: f64) -> [J; 3] {
+fn gravity<T: DifferentiableMath>([x, y, z]: [T; 3], mu: f64) -> [T; 3] {
     let r = (x * x + y * y + z * z).sqrt();
-    let r3 = r.powi(3);
-    // `J * f64` is in the `Differentiable` trait bound; `f64 * J` is not
-    // generic over J, so we put the scalar on the right.
-    [x * (-mu) / r3, y * (-mu) / r3, z * (-mu) / r3]
+    let k = T::constant(-mu) / r.powi(3);
+    [x * k, y * k, z * k]
 }
+
+let position = [1.0, 0.5, 0.1];
+let acceleration = gravity(position, 1.0);
+let (same, gradient) = differentiate1_vec(position, |p| gravity(p, 1.0));
+let (_, _, hessians) = differentiate2_vec::<3, 6, 3, _>(position, |p| gravity(p, 1.0));
+
+assert_eq!(acceleration, same);
+// The gravity gradient has no trace, and neither do its derivatives.
+assert!((0..3).map(|i| gradient[i][i]).sum::<f64>().abs() < 1e-15);
+assert!((0..3).map(|i| hessians[i][i][0]).sum::<f64>().abs() < 1e-14);
 ```
 
-## Convenience API: `differentiate`
+In generic code the plain number goes on the right (`x * 2.0`), a reciprocal
+is `T::constant(1.0) / x`, and the arctangent is `T::atan2(y, x)`. On a
+concrete jet, as in the closures above, `2.0 * x`, `1.0 / x` and `y.atan2(x)`
+work too.
 
-For one-shot derivative computations, the `differentiate` module hides the
-Jet seeding + extraction boilerplate:
+Jets have no ordering. Branch on the value, `if r.value() < limit`; the
+derivative is that of the branch taken.
 
-```rust,ignore
-use hyperjet::differentiate::{differentiate1, differentiate2_6, differentiate3_6};
+| Trait | Gives | `f64` | `Jet1` | `Jet2` | `Jet3` |
+|---|---|---|---|---|---|
+| `Differentiable` | arithmetic, `value()`, `constant()`, `variable()` | yes | yes | yes | yes |
+| `DifferentiableMath` | `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `exp`, `ln`, `log`, `log10`, `sqrt`, `powf`, `powi`, `abs` | yes | yes | yes | yes |
+| `FirstOrder` | `grad(i)` | | yes | yes | yes |
+| `SecondOrder` | `hess(i, j)` | | | yes | yes |
+| `ThirdOrder` | `tens(i, j, k)` | | | | yes |
+| `AutoDiff` | `DifferentiableMath` and `FirstOrder` together | | yes | yes | yes |
 
-// First derivatives
-let (value, grad) = differentiate1([1.5, 2.0], |[x, y]| x * y + x * x);
-// value = 5.25, grad = [5.0, 1.5]
+## The `differentiate` functions
 
-// Second derivatives (6-parameter specialization avoids spelling out H)
-let (value, grad, hess) =
-    differentiate2_6([1.0, 0.5, 0.1, 0.0, 0.0, 0.0], |[x, y, z, _, _, _]| {
-        (x * x + y * y + z * z).sqrt()
-    });
+| Call | For | Returns |
+|---|---|---|
+| `differentiate1` | one output | value, gradient |
+| `differentiate2::<N, H, _>` | one output | and the Hessian |
+| `differentiate3::<N, H, T, _>` | one output | and the third-order tensor |
+| `differentiate1_vec` | several outputs | values, Jacobian |
+| `differentiate2_vec::<N, H, M, _>` | several outputs | and one Hessian per output |
+| `differentiate3_vec::<N, H, T, M, _>` | several outputs | and one tensor per output |
 
-// Third derivatives
-let (value, grad, hess, tens) = differentiate3_6(state, |xs| compute_miss_distance(xs));
-```
+`N` is the number of inputs, `M` of outputs. Stable Rust cannot compute the
+storage sizes `H = N(N+1)/2` and `T = N(N+1)(N+2)/6` from `N`, so they are
+written out. `differentiate2_6`, `differentiate2_9`, `differentiate3_6` and
+`differentiate3_9` do it for six and nine inputs.
 
-Six variants: `differentiate1`/`differentiate2`/`differentiate3` for scalar
-\\( f: \mathbb{R}^N \to \mathbb{R} \\), plus `_vec` variants for vector-valued
-\\( f: \mathbb{R}^N \to \mathbb{R}^M \\) that return the full Jacobian (and
-higher-order tensors stacked per output). Specialized `differentiate2_6`,
-`differentiate2_9`, `differentiate3_6`, `differentiate3_9` helpers inline the
-hessian/tensor sizes for the common 6- and 9-parameter state cases.
+`differentiate_dyn` (with `_6` and `_9` forms) takes the order as a value, for
+code that decides at run time:
 
-The wrapper is essentially overhead-free — the seeding + extraction is in the
-same ballpark as the compute itself (~0.4 ns overhead on a 25 ns Jet1 gravity
-evaluation, see `benchmark_jets.rs`).
-
-### Runtime-dispatched `differentiate_dyn`
-
-When the derivative order must be chosen at runtime — e.g., propagate with
-Jet2 covariance by default, then escalate to Jet3 for skewness diagnostics
-when a nonlinearity metric trips at a close-approach event — use the
-dispatched form:
-
-```rust,ignore
-use hyperjet::differentiate::{
-    differentiate_dyn_6, AutoDiffFn, Order, Derivatives,
-};
+```rust
+use hyperjet::differentiate::{AutoDiffFn, Order, differentiate_dyn_6};
 use hyperjet::traits::AutoDiff;
 
-// Write the function body once; it works for Jet1, Jet2, or Jet3.
-struct MissDistance;
-impl AutoDiffFn<6, 1> for MissDistance {
-    fn eval<T: AutoDiff>(&self, xs: [T; 6]) -> [T; 1] {
-        let [x, y, z, _vx, _vy, _vz] = xs;
-        [(x * x + y * y + z * z).sqrt()]
+// A trait in place of a closure, because the body runs on several types.
+struct Distance;
+impl AutoDiffFn<6, 1> for Distance {
+    fn eval<T: AutoDiff>(&self, s: [T; 6]) -> [T; 1] {
+        [(s[0] * s[0] + s[1] * s[1] + s[2] * s[2]).sqrt()]
     }
 }
 
-let order = if nonlinearity > threshold { Order::Third } else { Order::Second };
-let d = differentiate_dyn_6(order, state, &MissDistance);
+let strongly_curved = true;
+let order = if strongly_curved { Order::Third } else { Order::Second };
+let d = differentiate_dyn_6(order, [3.0, 4.0, 0.0, 0.0, 0.0, 0.0], &Distance);
 
-// Uniform consumption via accessors; hessians/tensors are Option.
-let jac = d.jacobian();
-if let Some(hess) = d.hessians() { /* use second-order term */ }
-if let Some(tens) = d.tensors() { /* use third-order skewness */ }
+assert_eq!(d.values()[0], 5.0);
+assert_eq!(d.jacobian()[0][1], 0.8);
+assert!(d.hessians().is_some() && d.tensors().is_some());
 ```
 
-The hessian and tensor fields are boxed so the enum stays small regardless
-of dispatched order — `First` dispatch costs only ~7 ns more than the flat
-`differentiate1_vec`.
+## The jet types
+
+Use them directly when a jet has to live in a struct or pass through several
+functions.
+
+```rust
+use hyperjet::jets::{Jet1, Jet2, Jet3, hess_size, tens_size};
+use hyperjet::traits::SecondOrder;
+
+// The value, and the index of this input in the gradient
+let x = Jet1::<3>::variable(2.0, 0);
+let y = Jet1::<3>::variable(3.0, 1);
+let f = x * x + y;
+assert_eq!(f.value, 7.0);
+assert_eq!(f.grad, [4.0, 1.0, 0.0]);
+
+// Second order. The Hessian is stored packed: (0,0), (1,0), (1,1)
+let x = Jet2::<2, { hess_size(2) }>::variable(2.0, 0);
+let y = Jet2::<2, { hess_size(2) }>::variable(3.0, 1);
+let f = x * x * y;
+assert_eq!(f.hess, [6.0, 4.0, 0.0]);
+assert_eq!(f.hess(0, 1), 4.0);
+
+// Third order, in one input: the third derivative of x⁴ is 24 x
+let x = Jet3::<1, { hess_size(1) }, { tens_size(1) }>::variable(1.0, 0);
+assert_eq!(x.powi(4).tens[0], 24.0);
+```
+
+| Type | Holds | N = 6 | N = 9 | N = 15 |
+|------|-------|-------|-------|--------|
+| `Jet1<N>` | value, gradient | 56 B | 80 B | 128 B |
+| `Jet2<N, H>` | and the Hessian | 224 B | 440 B | 1,088 B |
+| `Jet3<N, H, T>` | and the third-order tensor | 672 B | 1,760 B | 6,528 B |
+
+An expression holds several jets at once. Give a thread that evaluates third
+order in many inputs a larger stack.
+
+Build with `--release`.
+
+## For coding agents
+
+The repository carries a skill that tells a coding agent when hyperjet fits,
+when it does not, and how to call it, with recipes that are compiled as tests:
+
+```text
+/plugin install hyperjet --marketplace Empyrean-Dynamics/nolan
+```
+
+Other agents read it from
+[`plugins/hyperjet/skills/hyperjet`](https://github.com/Empyrean-Dynamics/nolan/tree/release/plugins/hyperjet/skills/hyperjet).
 
 ## Linear Algebra
 
@@ -259,7 +283,7 @@ constants. `mat3_inv` / `mat3_solve` use a relative determinant guard
 prefer `mat_inv::<3>` (carries the scaled pivot).
 
 Stack-allocated specialised fast paths for 3×3, 6×6, and 9×9 matrices
-(`mat3_*`, `mat6_*`, `mat9_*`) — generic over `T: DifferentiableMath`
+(`mat3_*`, `mat6_*`, `mat9_*`), generic over `T: DifferentiableMath`,
 so they work with `f64` and Jet types alike.
 
 ### Covariance regularization (`hyperjet::linalg::regularize`)
@@ -276,7 +300,7 @@ println!("clipped {} eigenvalues, max delta = {}",
 // Tikhonov damping: A + αI.
 let damped = tikhonov::<6>(&cov, 1e-9);
 
-// Tikhonov with before/after κ₂ — surfaces under-damping at the call site.
+// Tikhonov with before/after κ₂: surfaces under-damping at the call site.
 let report = tikhonov_with_report::<6>(&cov, 1e-6);
 if report.condition_number_after > 1e10 {
     // α was too small; retry with a larger damping factor.
@@ -284,11 +308,11 @@ if report.condition_number_after > 1e10 {
 ```
 
 The `RegularizationReport<N>` and `TikhonovReport<N>` structs are
-`#[must_use]` — callers cannot silently drop the diagnostic fields.
+`#[must_use]`: callers cannot silently drop the diagnostic fields.
 
 ## Optimization
 
-Gain-ratio Levenberg-Marquardt driver (`optimization::lm`) — an
+Gain-ratio Levenberg-Marquardt driver (`optimization::lm`): an
 accept/reject trust-region-style solver with Nielsen damping and Moré
 diagonal scaling, derived from Madsen-Nielsen-Tingleff (2004), Nielsen
 (1999), Moré (1978), and the MINPACK `lmder` structure:
@@ -341,18 +365,18 @@ let solution = lm::solve(&mut problem, x0, &config, prior)?;
 ```
 
 Features: gain-ratio accept/reject with Nielsen damping (no
-initial-damping dead zones — convergence is insensitive to `tau` by
+initial-damping dead zones; convergence is insensitive to `tau` by
 construction), Moré running-max diagonal scaling
 with equilibrated Cholesky solves (mixed-unit parameter vectors
 spanning ~28 orders of magnitude), step/cost convergence judged
 against the undamped Gauss-Newton step, opt-in geodesic acceleration
 (Transtrum-Sethna second-order steps from a problem-supplied
-directional second derivative — one single-parameter `Jet2`
+directional second derivative, one single-parameter `Jet2`
 evaluation), driver-owned Bayesian priors entering both the normal
 equations and the compared costs, an explicit per-axis error taxonomy
 (covariance failure is carried in the solution as a `Result`, never
 fabricated zeros), vouched-system termination
-(`CostProblem::assembly_is_exact` — a problem serving approximate
+(`CostProblem::assembly_is_exact`: a problem serving approximate
 assemblies, e.g. from a frozen linearization, declares which systems it
 vouches for, and the driver never ends a solve on one it does not: a
 criterion firing on an unvouched system forces a fresh assembly and
@@ -472,7 +496,7 @@ let log = logspace(1e-3, 1e3, 7);          // log-spaced over 6 decades
 let y = linear_clamped(&xs, &ys, query_x); // clamped at boundaries
 ```
 
-`linear_clamped<T>` is generic over `T: Copy + Add<Output = T> + Mul<f64, Output = T>` —
+`linear_clamped<T>` is generic over `T: Copy + Add<Output = T> + Mul<f64, Output = T>`,
 so it works for scalar values and user-defined types that impl those traits.
 
 ## Angles
