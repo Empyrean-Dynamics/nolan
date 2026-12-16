@@ -262,10 +262,11 @@ pub struct LMConfig {
     /// NL2SOL (Dennis, Gay & Welsch 1981) carries a SECANT approximation to
     /// \\(S\\). This does not approximate it. \\(h^\\top S h =
     /// \\sum_i r_i (h^\\top \\nabla^2 r_i h)\\) is a residual-weighted
-    /// second directional derivative along \\(h\\) — exactly what
-    /// [`ResidualProblem::second_directional_derivative`] returns — so the
-    /// correction costs ONE second-order evaluation per trial and \\(S\\) is
-    /// never formed.
+    /// second directional derivative along \\(h\\): the residuals' second
+    /// directional derivatives \\((h^\\top \\nabla^2 r_i h)_i\\), which
+    /// [`CostProblem::second_directional_derivative`] returns, weighted by the
+    /// residuals themselves. So the correction costs ONE second-order
+    /// evaluation per trial and \\(S\\) is never formed.
     ///
     /// This corrects the MODEL, not the step: the step still comes from the
     /// Gauss-Newton system. It makes the gain ratio measure what it is
@@ -2402,18 +2403,6 @@ fn solve_core<S: SystemSource<N>, const N: usize>(
                 {
                     let v_norm = scaled_norm(&h_natural, &d);
                     let a_norm = scaled_norm(&a, &d);
-                    if std::env::var("HYPERJET_ACCEL_PROBE").is_ok() {
-                        eprintln!(
-                            "      ACCEL it={iteration} mu={mu:.3e} v={v_norm:.4e} a={a_norm:.4e} \
-                             ratio={:.3} verdict={}",
-                            a_norm / v_norm.max(1e-300),
-                            if a_norm <= config.avmax * v_norm {
-                                "APPLY"
-                            } else {
-                                "VETO"
-                            },
-                        );
-                    }
                     if a_norm <= config.avmax * v_norm {
                         for j in 0..N {
                             h[j] += 0.5 * a[j];
