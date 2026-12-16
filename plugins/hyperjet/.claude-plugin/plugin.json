@@ -1,7 +1,7 @@
 {
   "name": "hyperjet",
   "displayName": "hyperjet",
-  "version": "1.16.0",
+  "version": "1.16.1-dev",
   "description": "Automatic differentiation in Rust: gradients, Jacobians, Hessians and third derivatives of ordinary Rust functions through the hyperjet crate, instead of hand-derived formulas, finite differences or a dual-number type written in the session.",
   "author": {
     "name": "Empyrean Dynamics",

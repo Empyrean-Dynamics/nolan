@@ -80,6 +80,47 @@ fn marketplace_serves_this_plugin_from_the_release_branch() {
     }
 }
 
+/// The portable manifest of Agent Plugins 1.0 (agent-plugins.org), which
+/// GitHub Copilot reads, beside Claude's. Its schema admits no other fields,
+/// and where both manifests exist that format takes this one as the
+/// authority, so each field it shares must say what Claude's says.
+#[test]
+fn portable_manifest_says_what_the_claude_manifest_says() {
+    let portable = json("plugins/hyperjet/plugin.json");
+    let claude = json("plugins/hyperjet/.claude-plugin/plugin.json");
+    assert_eq!(
+        portable["$schema"],
+        "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+    );
+    let shared = [
+        "name",
+        "version",
+        "description",
+        "author",
+        "homepage",
+        "repository",
+        "license",
+        "keywords",
+    ];
+    let mut fields: Vec<&str> = portable
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    fields.sort_unstable();
+    let mut expected = shared.to_vec();
+    expected.push("$schema");
+    expected.sort_unstable();
+    assert_eq!(fields, expected, "fields of plugins/hyperjet/plugin.json");
+    for key in shared {
+        assert_eq!(
+            portable[key], claude[key],
+            "{key} differs between the manifests"
+        );
+    }
+}
+
 /// What Anthropic's plugin directory accepts from a publisher that is not a
 /// verified organization: Markdown, text, JSON, YAML, images and a license;
 /// nothing that starts with `#!`; UTF-8 without NUL bytes, at most 500 KiB of
