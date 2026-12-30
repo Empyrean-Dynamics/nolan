@@ -39,6 +39,21 @@
 //!   Schur-reduced system); the problem owns its complete objective,
 //!   priors included.
 //!
+//! # Cost resolution
+//!
+//! A cost evaluated through inexact numerics (an integrator, an
+//! iterative inner solve) carries noise, and once the decrease a step
+//! reaches for falls below it the gain-ratio test decides on noise. A
+//! problem may measure that noise (for example with
+//! [`measure_resolution`](super::resolution::measure_resolution)) and hand
+//! it to the driver through [`CostProblem::cost_resolution`]. The driver
+//! judges the answer with [`resolution_verdict`] at once, on the rejected
+//! trial that prompted it, and then before every later trial from the same
+//! base, and stops by name: at a noise floor as a convergence
+//! ([`TerminationReason::CostNoiseFloor`]), at a step defect as a failure
+//! ([`TerminationReason::DampingExhausted`]). A problem that leaves the
+//! hook at its default sees the driver exactly as before, bit for bit.
+//!
 //! # References
 //!
 //! - Madsen, K., Nielsen, H.B. & Tingleff, O. (2004), *Methods for
@@ -52,6 +67,9 @@
 //! - Moré, Garbow & Hillstrom (1980), *User Guide for MINPACK-1*,
 //!   ANL-80-74 — one-Jacobian-per-outer-iteration structure,
 //!   ftol/xtol/gtol termination, acceptance threshold 1e-4.
+//! - Moré, J.J. & Wild, S.M. (2011), "Estimating Computational Noise",
+//!   *SIAM J. Sci. Comput.* 33(3), 1292-1314: a function's noise level
+//!   measured from its values along a direction.
 //! - Marquardt, D.W. (1963), SIAM J. Appl. Math. 11(2);
 //!   Levenberg, K. (1944), Q. Appl. Math. 2.
 //!
@@ -200,10 +218,15 @@ pub struct LMConfig {
     pub tau: f64,
     /// Damping cap: exceeding it while rejecting terminates with
     /// [`TerminationReason::DampingExhausted`]. Must be finite and > 0.
+    /// (A [`StepDefect`](ResolutionVerdict::StepDefect) verdict ends the
+    /// solve with the same reason below the cap; see
+    /// [`CostProblem::cost_resolution`].)
     pub mu_max: f64,
     /// Acceptance threshold \\(\eta\\): accept iff
     /// \\(\Phi - \Phi_t > \eta \cdot \mathrm{pred}\\) (MINPACK's 1e-4).
-    /// Must be finite and ≥ 0.
+    /// Must be finite and ≥ 0. Also the bar \\(b\\) of the
+    /// cost-resolution test ([`resolution_verdict`]), which additionally
+    /// requires it below 1 when a problem supplies a resolution.
     pub min_relative_decrease: f64,
     /// Scaled-gradient tolerance (MINPACK cosine form): converge when
     /// \\(|g_j| \le \texttt{gtol} \cdot d_j \sqrt{\Phi}\\) for all
@@ -482,6 +505,116 @@ pub trait CostProblem<const N: usize> {
     fn second_directional_derivative(&mut self, _x: &[f64; N], _v: &[f64; N]) -> Option<Vec<f64>> {
         None
     }
+
+    /// The cost's numerical resolution at `base.x`, for the noise-floor
+    /// test ([`resolution_verdict`]).
+    ///
+    /// `Ok(None)` (the default) declines. A problem that never overrides
+    /// this sees the driver it always saw: the same calls in the same order
+    /// and the same arithmetic, bit for bit. `Err` refuses: the measurement
+    /// itself failed, and the solve ends with
+    /// [`LMError::ResolutionMeasurementFailed`] carrying the error, never
+    /// read as "no resolution".
+    ///
+    /// # When the driver asks
+    ///
+    /// At most once per base (accepted point), at the first trial from that
+    /// base whose FINITE cost the gain-ratio test rejected while its
+    /// predicted decrease was positive: after that trial's
+    /// [`on_step_rejected`](Self::on_step_rejected), after \\(\mu\\) has
+    /// been raised, including when that trial was the base's last (the inner
+    /// trial budget is spent, or the raise passed
+    /// [`mu_max`](LMConfig::mu_max)). Never before such a rejection. Never on an inexact assembly
+    /// ([`assembly_is_exact`](Self::assembly_is_exact) `false`): there the
+    /// predicted decrease describes a stand-in, not the objective. Never
+    /// when the undamped Gauss-Newton step at the base cannot be formed
+    /// (singular \\(A\\)) or its predicted decrease is not a finite,
+    /// positive number; the convergence battery skips its step tests
+    /// there for the same reason. If a rejected trial's own predicted
+    /// decrease exceeds \\(p_{\text{base}}\\) beyond floating-point tolerance
+    /// (for instance from an ill-conditioned Cholesky factor or a clamped
+    /// step), that trial is skipped without consuming the base's one ask so
+    /// a later trial at the same base may still ask.
+    ///
+    /// The answer, `None` included, is held for the base it was measured at
+    /// and dropped when the base moves (an acceptance) or the system is
+    /// re-assembled (a [`refresh_model`](Self::refresh_model) declaration or
+    /// a forced re-assembly). A stop therefore fires only on a resolution
+    /// measured at the base it stops on.
+    ///
+    /// # What the driver does with it
+    ///
+    /// The driver calls [`resolution_verdict`] with \\(p_{\text{base}}\\)
+    /// from `base` and \\(b\\) =
+    /// [`min_relative_decrease`](LMConfig::min_relative_decrease), first AT
+    /// THE ASK, with the rejected trial's own predicted decrease
+    /// ([`ResolutionBase::p_trial`]) as \\(p_{\text{next}}\\), and then,
+    /// while the answer is held, before each later trial from the same base
+    /// flies (after its predicted decrease is formed, before its cost is
+    /// evaluated):
+    ///
+    /// * [`NoiseFloor`](ResolutionVerdict::NoiseFloor) ends the solve at the
+    ///   base with [`TerminationReason::CostNoiseFloor`] (`converged = true`);
+    /// * [`StepDefect`](ResolutionVerdict::StepDefect) ends it at the base
+    ///   with [`TerminationReason::DampingExhausted`] at the current
+    ///   \\(\mu\\) (`converged = false`);
+    /// * [`Resolvable`](ResolutionVerdict::Resolvable) lets the next trial
+    ///   fly.
+    ///
+    /// Judging at the ask loses nothing and waits for nothing. A noise floor
+    /// depends on the base alone. Every later trial from the base is more
+    /// damped, so its predicted decrease is at most the rejected trial's,
+    /// and a step defect at the ask is one at every later trial; the stop
+    /// is the one the next trial would have reached, at the same
+    /// \\(\mu\\), without its factorization. When the rejection was the
+    /// base's last trial, a noise floor or a step defect replaces the stop
+    /// the rejection reached
+    /// ([`InnerTrialsExhausted`](TerminationReason::InnerTrialsExhausted) or
+    /// [`DampingExhausted`](TerminationReason::DampingExhausted)); a
+    /// resolvable verdict, or no answer, leaves that stop, with the record
+    /// attached.
+    ///
+    /// A clamped trial does not obey \\(\mathrm{d}p/\mathrm{d}\mu \le 0\\)
+    /// monotonicity (a more-damped step can land inside the constraint box
+    /// with a larger predicted decrease), so clamped trials suppress
+    /// [`StepDefect`](ResolutionVerdict::StepDefect) at the ask and are
+    /// skipped by the pre-trial verdict check; [`NoiseFloor`](ResolutionVerdict::NoiseFloor)
+    /// depends only on \\(p_{\text{base}}\\) and still stops immediately at
+    /// the ask. A later unclamped trial whose predicted decrease is not a
+    /// finite, non-negative number is not judged; the gain-ratio test rejects
+    /// it as before. The resolution, the base's \\(p_{\text{base}}\\) and the
+    /// last recorded verdict are returned in [`LMSolution::resolution`]
+    /// (`None` if the only verdict at the base was a suppressed clamped
+    /// `StepDefect`). A resolution with a non-finite or negative field, or a
+    /// bar outside \\([0, 1)\\), fails the solve with
+    /// [`LMError::InvalidResolution`].
+    ///
+    /// # Contract
+    ///
+    /// Measure with the problem's own trial evaluations
+    /// ([`evaluate_cost`](Self::evaluate_cost)) and follow each with
+    /// [`on_step_rejected`](Self::on_step_rejected), exactly as the driver
+    /// follows a rejected trial, so nothing staged survives the measurement.
+    /// Commit nothing. The driver's state does not move while the problem
+    /// measures, and the problem's evaluations here are not counted in
+    /// [`LMSolution::n_cost_evals`]. On the residual path the driver owns the
+    /// prior, so compare evaluations against [`ResolutionBase::cost`]
+    /// through [`ResolutionBase::objective`].
+    ///
+    /// [`measure_resolution`](super::resolution::measure_resolution) decides
+    /// where to evaluate and classifies what it sees: hand it
+    /// [`ResolutionBase::cost`], [`ResolutionBase::p_base`],
+    /// [`ResolutionBase::p_trial`] and a closure from \\(t\\) to the
+    /// objective at \\(\mathbf{x}_B + t\,\mathbf{h}_{\text{GN}}\\). Its
+    /// \\(\varepsilon\\) is this answer's
+    /// [`epsilon`](CostResolution::epsilon); the noise norm
+    /// [`s_e`](CostResolution::s_e) comes from the problem's own residuals.
+    fn cost_resolution(
+        &mut self,
+        _base: &ResolutionBase<N>,
+    ) -> Result<Option<CostResolution>, Self::Error> {
+        Ok(None)
+    }
 }
 
 /// Residual-level problem: the driver assembles
@@ -537,7 +670,7 @@ pub trait SystemProblem<const N: usize>: CostProblem<N> {
 
 /// A cost's measured numerical resolution at one base point.
 ///
-/// Returned by a problem from `CostProblem::cost_resolution`, or built by
+/// Returned by a problem from [`CostProblem::cost_resolution`], or built by
 /// a caller's own loop for [`resolution_verdict`]. Both fields are in the
 /// units of the cost \\(\Phi\\) (\\(\chi^2\\) for a weighted least-squares
 /// fit) and must be finite and \\(\ge 0\\).
@@ -570,7 +703,7 @@ pub enum ResolutionVerdict {
     /// The base's own undamped predicted decrease is at or below the cost's
     /// resolution, so the base is as converged as the cost can show. The
     /// driver ends the solve there with
-    /// [`TerminationReason::CostTolerance`].
+    /// [`TerminationReason::CostNoiseFloor`].
     NoiseFloor {
         /// \\(\beta = (\sqrt{p_{\text{base}}} + \sqrt{s_e})^2\\), a
         /// first-order bound on the squared \\(A\\)-norm distance from the
@@ -757,6 +890,86 @@ fn validate_resolution(bar: f64, resolution: &CostResolution) -> Result<(), Reso
     Ok(())
 }
 
+/// The base at which the driver asks [`CostProblem::cost_resolution`].
+/// Built only by the driver.
+#[derive(Clone, Debug)]
+#[non_exhaustive]
+pub struct ResolutionBase<const N: usize> {
+    /// The accepted point \\(\mathbf{x}_B\\).
+    pub x: [f64; N],
+    /// \\(\Phi_B = \Phi(\mathbf{x}_B)\\) as the driver judges it: the full
+    /// evaluation's cost, with the driver-owned prior penalty on the
+    /// residual path ([`solve`]).
+    pub cost: f64,
+    /// The undamped Gauss-Newton step
+    /// \\(\mathbf{h}_{\text{GN}} = A^{-1}\mathbf{g}\\) at the base.
+    pub h_gn: [f64; N],
+    /// \\(p_{\text{base}} = 2\mathbf{h}_{\text{GN}}^\top\mathbf{g} -
+    /// \mathbf{h}_{\text{GN}}^\top A\,\mathbf{h}_{\text{GN}}\\), finite and
+    /// \\(> 0\\). Along the Gauss-Newton direction the model predicts
+    /// \\(\Phi(\mathbf{x}_B + t\,\mathbf{h}_{\text{GN}}) \approx \Phi_B -
+    /// (2t - t^2)\,p_{\text{base}}\\). Formed from the least-squares rows on
+    /// the [square-root path](LMConfig::square_root_solve), as every
+    /// predicted decrease is there.
+    pub p_base: f64,
+    /// The predicted decrease of the rejected trial that prompted the
+    /// question, finite and \\(> 0\\): the scale of decrease the driver was
+    /// reaching for when it first failed at this base. The driver judges
+    /// the answer against it at once (as \\(p_{\text{next}}\\)), and a
+    /// measurement sizes its probes by it (\\(P_T\\) in
+    /// [`measure_resolution`](super::resolution::measure_resolution)).
+    pub p_trial: f64,
+    /// The driver-owned prior (residual path only).
+    prior: Option<NLLSPrior<N>>,
+}
+
+impl<const N: usize> ResolutionBase<N> {
+    /// The driver's objective at `x`, given the problem's own
+    /// [`evaluate_cost`](CostProblem::evaluate_cost) value there: on the
+    /// residual path the driver-owned prior penalty is added exactly as the
+    /// driver adds it to a trial cost; on the normal-equations path the
+    /// problem owns its whole objective and `problem_cost` is returned
+    /// unchanged. Compare a measurement against [`cost`](Self::cost)
+    /// through this, or a driver-owned prior reads as a smooth defect.
+    pub fn objective(&self, x: &[f64; N], problem_cost: f64) -> f64 {
+        match &self.prior {
+            Some(p) => problem_cost + prior_penalty(Some(p), x),
+            None => problem_cost,
+        }
+    }
+}
+
+/// A [`CostProblem::cost_resolution`] answer held by the driver for the
+/// base it was measured at.
+struct HeldResolution<const N: usize> {
+    /// The base the answer was measured at.
+    x: [f64; N],
+    /// \\(p_{\text{base}}\\) at that base.
+    p_base: f64,
+    /// The validated answer.
+    resolution: CostResolution,
+    /// The `(p_next, verdict)` pair of the last verdict recorded at this
+    /// base. `None` only when the ask occurred on a clamped trial whose
+    /// verdict was suppressed (`StepDefect`) and no unclamped trial has
+    /// been judged since.
+    last_judged: Option<(f64, ResolutionVerdict)>,
+}
+
+/// Outcome of attempting to ask the problem for its cost resolution at a base.
+enum AskOutcome<const N: usize> {
+    /// The hook was called (returning `Some` or declining with `None`),
+    /// consuming this base's one ask.
+    Asked(Option<HeldResolution<N>>),
+    /// The base itself cannot support a resolution measurement (singular
+    /// undamped step or non-positive/non-finite `p_base`), so no trial at
+    /// this base can ask.
+    BaseUnavailable,
+    /// Only this trial's `p_trial` could not be judged against `p_base`
+    /// (for example `p_trial > p_base` beyond `TRIAL_EXCESS_ULPS`); keep
+    /// `resolution_asked` false so a later trial at the same base may ask.
+    TrialSkipped,
+}
+
 // ── Output ──────────────────────────────────────────────────────────
 
 /// Why the solver stopped.
@@ -774,12 +987,22 @@ pub enum TerminationReason {
     /// Actual and predicted reduction of the last accepted step both
     /// below `ftol`·Φ with a consistent (ρ ≤ 2) model.
     CostTolerance,
+    /// A [`NoiseFloor`](ResolutionVerdict::NoiseFloor) verdict from
+    /// [`CostProblem::cost_resolution`] at the returned point
+    /// (`converged = true`): even the undamped Gauss-Newton step promises no
+    /// decrease above the cost's measured resolution
+    /// ([`LMSolution::resolution`] carries the measurement and \\(\beta\\)).
+    CostNoiseFloor,
     /// Outer iteration budget exhausted (`converged = false`).
     MaxIterations,
-    /// \\(\mu\\) exceeded `mu_max` while rejecting
-    /// (`converged = false`).
+    /// \\(\mu\\) exceeded `mu_max` while rejecting; or a
+    /// [`StepDefect`](ResolutionVerdict::StepDefect) verdict at the
+    /// returned point stopped the solve below the cap
+    /// ([`LMSolution::resolution`] then records it). `converged = false`
+    /// either way.
     DampingExhausted {
-        /// The damping value that exceeded the cap.
+        /// The damping value that exceeded the cap, or the damping of the
+        /// trial a step-defect verdict stopped.
         mu: f64,
     },
     /// Inner trial budget exhausted without an acceptance
@@ -889,6 +1112,39 @@ pub struct LMSolution<const N: usize> {
     pub converged: bool,
     /// The criterion met, or the budget that ran out.
     pub reason: TerminationReason,
+    /// The cost resolution measured AT THE RETURNED `x`, with the last
+    /// recorded verdict formed there; `None` when none was measured there
+    /// (the default [`CostProblem::cost_resolution`], no qualifying rejection
+    /// at the returned point, the problem declined, or the only verdict at
+    /// the returned point was a suppressed clamped `StepDefect`). A
+    /// [`NoiseFloor`](ResolutionVerdict::NoiseFloor) verdict here means the
+    /// `CostNoiseFloor` stop came from the measured resolution, and its
+    /// \\(\beta\\) is the publishable bound; a
+    /// [`StepDefect`](ResolutionVerdict::StepDefect) means the
+    /// `DampingExhausted` did.
+    pub resolution: Option<ResolutionRecord>,
+}
+
+/// The cost-resolution test as it stood at the returned point.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct ResolutionRecord {
+    /// What the problem measured at the returned `x`.
+    pub resolution: CostResolution,
+    /// \\(p_{\text{base}}\\) at the returned `x`
+    /// ([`ResolutionBase::p_base`]).
+    pub p_base: f64,
+    /// The predicted decrease of the last trial judged at the returned
+    /// `x`: the rejected trial's own ([`ResolutionBase::p_trial`]) when the
+    /// verdict formed at the ask was the last, else the later trial's. The
+    /// driver judges every answer at once, so a record always has one.
+    pub p_next: f64,
+    /// The last verdict at the returned `x`. `NoiseFloor` and
+    /// `StepDefect` ended the solve; `Resolvable` means the solve then
+    /// ended on another criterion without leaving that point (a later
+    /// trial was not accepted, or the rejection that prompted the ask was
+    /// the base's last trial and its own stop stands).
+    pub verdict: ResolutionVerdict,
 }
 
 // ── Errors ──────────────────────────────────────────────────────────
@@ -1151,6 +1407,27 @@ pub enum LMError<E> {
         /// Outer iteration that could not build a step.
         iteration: usize,
     },
+    /// The resolution a problem returned from
+    /// [`CostProblem::cost_resolution`] has a non-finite or negative
+    /// field, or the configured bar
+    /// ([`min_relative_decrease`](LMConfig::min_relative_decrease)) is not
+    /// below 1 so no verdict can be formed with it. Refused on receipt,
+    /// never read as "no resolution".
+    InvalidResolution {
+        /// Outer iteration whose base was being measured.
+        iteration: usize,
+        /// Which input, and its value.
+        defect: ResolutionInputError,
+    },
+    /// [`CostProblem::cost_resolution`] returned `Err`: the problem could
+    /// not measure its cost's resolution at the base. A refusal, never read
+    /// as "no resolution"; nothing at the base moved.
+    ResolutionMeasurementFailed {
+        /// Outer iteration whose base was being measured.
+        iteration: usize,
+        /// The domain error.
+        source: E,
+    },
     /// `max_consecutive_invalid` consecutive trial evaluations failed
     /// (`Err`, non-finite, or rolled-back acceptances). The best
     /// visited (= current accepted) state is carried for triage.
@@ -1221,6 +1498,14 @@ impl<E: std::fmt::Display> std::fmt::Display for LMError<E> {
                  rows at iteration {iteration}: the prior's precision matrix has no square root \
                  S with S^T S = P0^-1, so the prior cannot enter the factorization"
             ),
+            Self::InvalidResolution { iteration, defect } => write!(
+                f,
+                "invalid cost resolution at iteration {iteration}: {defect}"
+            ),
+            Self::ResolutionMeasurementFailed { iteration, source } => write!(
+                f,
+                "cost resolution measurement failed at iteration {iteration}: {source}"
+            ),
             Self::PersistentInvalidTrials {
                 iteration,
                 consecutive,
@@ -1240,6 +1525,7 @@ impl<E: std::error::Error + 'static> std::error::Error for LMError<E> {
         match self {
             Self::InitialEvaluationFailed { source } => Some(source),
             Self::ModelRefreshFailed { source, .. } => Some(source),
+            Self::ResolutionMeasurementFailed { source, .. } => Some(source),
             Self::PersistentInvalidTrials {
                 last_source: Some(source),
                 ..
@@ -1333,6 +1619,31 @@ trait SystemSource<const N: usize> {
     fn refresh_model(&mut self, x: &[f64; N]) -> bool;
     fn assembly_is_exact(&self) -> bool;
     fn second_directional_derivative(&mut self, x: &[f64; N], v: &[f64; N]) -> Option<Vec<f64>>;
+    /// Ask the problem for its cost resolution at `x`; the adapter adds
+    /// the prior it owns, if any, to the [`ResolutionBase`].
+    fn cost_resolution(
+        &mut self,
+        x: &[f64; N],
+        cost: f64,
+        h_gn: [f64; N],
+        p_base: f64,
+        p_trial: f64,
+    ) -> Result<Option<CostResolution>, Self::Error>;
+}
+
+/// Prior penalty \\((\mathbf{x}-\mathbf{m})^\top P_0^{-1} (\mathbf{x}-\mathbf{m})\\),
+/// fixed evaluation order; `0` without a prior.
+fn prior_penalty<const N: usize>(prior: Option<&NLLSPrior<N>>, x: &[f64; N]) -> f64 {
+    let Some(p) = prior else { return 0.0 };
+    let mut penalty = 0.0_f64;
+    for i in 0..N {
+        let mut row = 0.0_f64;
+        for j in 0..N {
+            row += p.covariance_inv[i][j] * (x[j] - p.mean[j]);
+        }
+        penalty += (x[i] - p.mean[i]) * row;
+    }
+    penalty
 }
 
 /// Residual-level adapter: assembles normal equations, owns the prior
@@ -1346,16 +1657,7 @@ impl<'a, P: ResidualProblem<N>, const N: usize> ResidualSource<'a, P, N> {
     /// Prior penalty \\((\mathbf{x}-\mathbf{m})^\top P_0^{-1} (\mathbf{x}-\mathbf{m})\\),
     /// fixed evaluation order.
     fn prior_penalty(&self, x: &[f64; N]) -> f64 {
-        let Some(p) = &self.prior else { return 0.0 };
-        let mut penalty = 0.0_f64;
-        for i in 0..N {
-            let mut row = 0.0_f64;
-            for j in 0..N {
-                row += p.covariance_inv[i][j] * (x[j] - p.mean[j]);
-            }
-            penalty += (x[i] - p.mean[i]) * row;
-        }
-        penalty
+        prior_penalty(self.prior.as_ref(), x)
     }
 }
 
@@ -1513,6 +1815,25 @@ impl<'a, P: ResidualProblem<N>, const N: usize> SystemSource<N> for ResidualSour
     fn second_directional_derivative(&mut self, x: &[f64; N], v: &[f64; N]) -> Option<Vec<f64>> {
         self.problem.second_directional_derivative(x, v)
     }
+
+    fn cost_resolution(
+        &mut self,
+        x: &[f64; N],
+        cost: f64,
+        h_gn: [f64; N],
+        p_base: f64,
+        p_trial: f64,
+    ) -> Result<Option<CostResolution>, Self::Error> {
+        let base = ResolutionBase {
+            x: *x,
+            cost,
+            h_gn,
+            p_base,
+            p_trial,
+            prior: self.prior.clone(),
+        };
+        self.problem.cost_resolution(&base)
+    }
 }
 
 /// Normal-equations-level adapter: the problem owns its objective
@@ -1602,6 +1923,25 @@ impl<'a, P: SystemProblem<N>, const N: usize> SystemSource<N> for DirectSource<'
 
     fn second_directional_derivative(&mut self, x: &[f64; N], v: &[f64; N]) -> Option<Vec<f64>> {
         self.problem.second_directional_derivative(x, v)
+    }
+
+    fn cost_resolution(
+        &mut self,
+        x: &[f64; N],
+        cost: f64,
+        h_gn: [f64; N],
+        p_base: f64,
+        p_trial: f64,
+    ) -> Result<Option<CostResolution>, Self::Error> {
+        let base = ResolutionBase {
+            x: *x,
+            cost,
+            h_gn,
+            p_base,
+            p_trial,
+            prior: None,
+        };
+        self.problem.cost_resolution(&base)
     }
 }
 
@@ -2278,6 +2618,138 @@ fn convergence_reason<const N: usize>(
     None
 }
 
+/// Ask the problem for its cost resolution at the current base; see
+/// [`CostProblem::cost_resolution`] for when the driver calls this.
+///
+/// Returns [`AskOutcome::BaseUnavailable`] when the undamped Gauss-Newton
+/// step cannot be formed (singular Cholesky factor or QR diagonal below
+/// [`NOLAN_REL_TOL`](crate::linalg::NOLAN_REL_TOL) of its peak) or its
+/// predicted decrease is not a finite positive number. Returns
+/// [`AskOutcome::TrialSkipped`] when `p_trial` is not finite positive or
+/// exceeds `p_base` beyond
+/// [`trial_above_base`](super::resolution::trial_above_base), leaving
+/// `resolution_asked` unset so a later trial at the same base may still ask.
+/// Otherwise invokes the hook and returns [`AskOutcome::Asked`]. On the
+/// square-root path both `h_gn` and `p_base` are formed via QR on the scaled
+/// least-squares rows. An answer is judged at once, on `p_trial`, and held
+/// with that verdict (unless `clamped && StepDefect`, where the verdict is
+/// suppressed while keeping the resolution held for later unclamped trials).
+/// A problem's `Err` fails the solve as
+/// [`LMError::ResolutionMeasurementFailed`]; an answer with a bad field, or
+/// a bar that admits no verdict, as [`LMError::InvalidResolution`]. Pure on
+/// the driver's side: nothing here moves the iterate, the system or the
+/// damping.
+#[allow(clippy::too_many_arguments)]
+fn ask_resolution<S: SystemSource<N>, const N: usize>(
+    source: &mut S,
+    config: &LMConfig,
+    x: &[f64; N],
+    sys: &AssembledSystem<N>,
+    d: &[f64; N],
+    d_max: f64,
+    p_trial: f64,
+    clamped: bool,
+    iteration: usize,
+) -> Result<AskOutcome<N>, LMError<S::Error>> {
+    if !(p_trial.is_finite() && p_trial > 0.0) {
+        return Ok(AskOutcome::TrialSkipped);
+    }
+    let h_gn = match (config.square_root_solve, sys.ls_rows.as_ref()) {
+        (true, Some((rows, b))) => {
+            let mut qr = crate::linalg::qr::QrAccumulator::<N>::new();
+            for (row, rhs_i) in rows.iter().zip(b) {
+                let mut scaled = [0.0_f64; N];
+                for j in 0..N {
+                    scaled[j] = row[j] / effective_scale(d[j], d_max);
+                }
+                qr.push_row(&scaled, *rhs_i);
+            }
+            let r = qr.r();
+            let r_max = (0..N).map(|k| r[k][k].abs()).fold(0.0_f64, f64::max);
+            if !(r_max > 0.0
+                && r_max.is_finite()
+                && (0..N).all(|k| r[k][k].abs() > crate::linalg::NOLAN_REL_TOL * r_max))
+            {
+                None
+            } else {
+                qr.solve().and_then(|h_scaled| {
+                    let mut h = [0.0_f64; N];
+                    for j in 0..N {
+                        h[j] = h_scaled[j] / effective_scale(d[j], d_max);
+                    }
+                    h.iter().all(|v| v.is_finite()).then_some(h)
+                })
+            }
+        }
+        _ => solve_damped(&sys.normal, &sys.rhs, d, d_max, 0.0),
+    };
+    let Some(h_gn) = h_gn else {
+        return Ok(AskOutcome::BaseUnavailable);
+    };
+    let p_base = match (config.square_root_solve, sys.ls_rows.as_ref()) {
+        (true, Some((rows, b))) => predicted_reduction_rows(&h_gn, rows, b),
+        _ => predicted_reduction(&h_gn, &sys.normal, &sys.rhs),
+    };
+    if !(p_base.is_finite() && p_base > 0.0) {
+        return Ok(AskOutcome::BaseUnavailable);
+    }
+    // Guard against a clamped or ill-conditioned trial whose Gauss-Newton
+    // predicted decrease exceeds `p_base` beyond floating-point tolerance.
+    // Skip only this trial so a later, better-conditioned trial at this base
+    // can still ask.
+    if super::resolution::trial_above_base(sys.cost, p_base, p_trial) {
+        return Ok(AskOutcome::TrialSkipped);
+    }
+    let answer = source
+        .cost_resolution(x, sys.cost, h_gn, p_base, p_trial)
+        .map_err(|source| LMError::ResolutionMeasurementFailed { iteration, source })?;
+    let Some(resolution) = answer else {
+        return Ok(AskOutcome::Asked(None));
+    };
+    let verdict = resolution_verdict(p_base, p_trial, config.min_relative_decrease, &resolution)
+        .map_err(|defect| LMError::InvalidResolution { iteration, defect })?;
+    let last_judged = if clamped && matches!(verdict, ResolutionVerdict::StepDefect) {
+        None
+    } else {
+        Some((p_trial, verdict))
+    };
+    Ok(AskOutcome::Asked(Some(HeldResolution {
+        x: *x,
+        p_base,
+        resolution,
+        last_judged,
+    })))
+}
+
+/// Judge a later unclamped trial's predicted decrease \\(p_{\text{next}}\\)
+/// against the resolution held for the current base and record the verdict
+/// there.
+fn judge_resolution<const N: usize>(
+    held: &mut HeldResolution<N>,
+    p_next: f64,
+    config: &LMConfig,
+) -> Result<ResolutionVerdict, ResolutionInputError> {
+    let verdict = resolution_verdict(
+        held.p_base,
+        p_next,
+        config.min_relative_decrease,
+        &held.resolution,
+    )?;
+    held.last_judged = Some((p_next, verdict));
+    Ok(verdict)
+}
+
+/// The stop a verdict calls for at damping `mu`: `(CostNoiseFloor, true)` at
+/// a noise floor, `(DampingExhausted { mu }, false)` at a step defect,
+/// `None` when the solve goes on.
+fn resolution_stop(verdict: ResolutionVerdict, mu: f64) -> Option<(TerminationReason, bool)> {
+    match verdict {
+        ResolutionVerdict::Resolvable => None,
+        ResolutionVerdict::NoiseFloor { .. } => Some((TerminationReason::CostNoiseFloor, true)),
+        ResolutionVerdict::StepDefect => Some((TerminationReason::DampingExhausted { mu }, false)),
+    }
+}
+
 fn solve_core<S: SystemSource<N>, const N: usize>(
     source: &mut S,
     x0: [f64; N],
@@ -2351,6 +2823,13 @@ fn solve_core<S: SystemSource<N>, const N: usize>(
     let mut last_accepted_qnorm: Option<f64> = None;
     let mut consecutive_invalid = 0usize;
     let mut last_invalid_source: Option<S::Error> = None;
+    // The cost resolution held for the current base, and whether the
+    // problem was already asked at this base (see
+    // [`CostProblem::cost_resolution`]). Both reset wherever `sys` is
+    // replaced, so a held resolution always belongs to the base the driver
+    // stands on, and a stop can only fire on a resolution measured there.
+    let mut held_resolution: Option<HeldResolution<N>> = None;
+    let mut resolution_asked = false;
 
     let mut iterations = 0usize;
     let mut n_cost_evals = 0usize;
@@ -2413,7 +2892,8 @@ fn solve_core<S: SystemSource<N>, const N: usize>(
              deferral and here assembles"
         );
         let forced = !exact && (fired.is_some() || deferred_exhaustion.is_some());
-        if forced || source.refresh_model(&x) {
+        let refreshed = forced || source.refresh_model(&x);
+        if refreshed {
             // The re-assembly below is a FULL evaluation (residuals +
             // Jacobian) that no trial counter sees and that
             // `max_iterations` does not bound — for a problem whose
@@ -2444,6 +2924,10 @@ fn solve_core<S: SystemSource<N>, const N: usize>(
                 }
                 Err(AssembleFailure::Hard(h)) => return Err(h.into_error(iteration)),
             };
+            // A resolution measured on the previous system describes it,
+            // not this one.
+            held_resolution = None;
+            resolution_asked = false;
             // The whole point of a forced refresh is to obtain a system
             // the driver may judge. A second stand-in here would leave it
             // with none, and with no honest way to stop.
@@ -2501,6 +2985,11 @@ fn solve_core<S: SystemSource<N>, const N: usize>(
             }
             mu_committed = mu;
         }
+        // Whether the system the trial loop below damps describes the
+        // objective: read at the top of the iteration, or guaranteed by the
+        // re-assembly just checked. The cost-resolution test runs only on an
+        // exact system, where a predicted decrease is the objective's.
+        let sys_exact = exact || refreshed;
 
         // A square-root solve needs a square-root SYSTEM. There is none on
         // the normal-equations entry point ([`solve_system`]), whose caller
@@ -2528,7 +3017,7 @@ fn solve_core<S: SystemSource<N>, const N: usize>(
         // depends on whether the system it failed to improve was the
         // problem's objective or a stand-in for it.
         let mut exhausted: Option<TerminationReason> = None;
-        for _trial in 0..config.max_inner_trials {
+        for _ in 0..config.max_inner_trials {
             // One factorization serves the velocity and (geodesic)
             // acceleration solves at this μ.
             // Square-root path: factor [J D^-1 ; sqrt(mu) I] directly.
@@ -2666,29 +3155,55 @@ fn solve_core<S: SystemSource<N>, const N: usize>(
             // quadratic model on the ACTUAL step, as before; pred ≤ 0
             // (or NaN) still forces rejection — no blind division
             // anywhere.
-            let pred = if clamped {
-                {
-                    let gn = match (config.square_root_solve, sys.ls_rows.as_ref()) {
-                        (true, Some((rows, b))) => predicted_reduction_rows(&h, rows, b),
-                        _ => predicted_reduction(&h, &sys.normal, &sys.rhs),
-                    };
-                    // Fold in the exact curvature the Gauss-Newton model
-                    // omits. Declines to the GN model when the problem has
-                    // no second-derivative hook.
-                    match (config.exact_second_order_model, sys.ls_rows.as_ref()) {
-                        (true, Some((_, b))) => source
-                            .second_directional_derivative(&x, &h)
-                            .and_then(|w| second_order_correction(&w, b))
-                            .map_or(gn, |c| gn + c),
-                        _ => gn,
-                    }
-                }
+            let (pred_gn, pred) = if clamped {
+                let gn = match (config.square_root_solve, sys.ls_rows.as_ref()) {
+                    (true, Some((rows, b))) => predicted_reduction_rows(&h, rows, b),
+                    _ => predicted_reduction(&h, &sys.normal, &sys.rhs),
+                };
+                // Fold in the exact curvature the Gauss-Newton model
+                // omits. Declines to the GN model when the problem has
+                // no second-derivative hook.
+                let full = match (config.exact_second_order_model, sys.ls_rows.as_ref()) {
+                    (true, Some((_, b))) => source
+                        .second_directional_derivative(&x, &h)
+                        .and_then(|w| second_order_correction(&w, b))
+                        .map_or(gn, |c| gn + c),
+                    _ => gn,
+                };
+                (gn, full)
             } else {
-                match (config.square_root_solve, sys.ls_rows.as_ref()) {
+                let gn = match (config.square_root_solve, sys.ls_rows.as_ref()) {
                     (true, Some((rows, b))) => predicted_reduction_rows(&h_natural, rows, b),
                     _ => predicted_reduction(&h_natural, &sys.normal, &sys.rhs),
-                }
+                };
+                (gn, gn)
             };
+
+            // ── Cost-resolution verdict ──
+            // Only with a resolution held for THIS base (measured after a
+            // rejection here, on an exact system), and only on a predicted
+            // decrease the verdict can read; see
+            // [`CostProblem::cost_resolution`]. Judged before the trial's
+            // cost is spent: a stop leaves the base exactly as it stands.
+            //
+            // On a clamped trial, dp/dμ <= 0 monotonicity does not hold (a
+            // more-damped trial can land inside the constraint box with a
+            // larger predicted decrease), so clamped trials are skipped here
+            // rather than mutating the held verdict (`NoiseFloor` depends only
+            // on `p_base` and would already have stopped at the ask).
+            if !clamped
+                && let Some(held) = held_resolution.as_mut()
+                && finite_non_negative(pred_gn)
+            {
+                debug_assert!(held.x == x, "a held resolution belongs to the current base");
+                let verdict = judge_resolution(held, pred_gn, config)
+                    .map_err(|defect| LMError::InvalidResolution { iteration, defect })?;
+                if let Some((stop, latched)) = resolution_stop(verdict, mu) {
+                    converged = latched;
+                    reason = stop;
+                    break 'outer;
+                }
+            }
 
             let mut x_trial = [0.0_f64; N];
             for i in 0..N {
@@ -2747,7 +3262,50 @@ fn solve_core<S: SystemSource<N>, const N: usize>(
                     last_invalid_source = None;
                 }
                 source.rejected(&x_trial);
-                if let Some(r) = escalate_mu(&mut mu, &mut nu, config.mu_max) {
+                let escalation = escalate_mu(&mut mu, &mut nu, config.mu_max);
+                // The first gain-ratio rejection of a finite cost at this
+                // base, with a usable prediction: the one moment the driver
+                // asks for the cost's resolution. After the rejection notice
+                // (nothing staged remains), after the damping rise (nothing
+                // the problem does can move it). Asked even when this was the
+                // base's last trial or the rise passed `mu_max`: that is where
+                // a noise floor matters most, and the answer is judged at
+                // once, so no further trial is needed to act on it.
+                if !resolution_asked
+                    && sys_exact
+                    && cost_trial.is_some()
+                    && pred_gn.is_finite()
+                    && pred_gn > 0.0
+                {
+                    match ask_resolution(
+                        source, config, &x, &sys, &d, d_max, pred_gn, clamped, iteration,
+                    )? {
+                        AskOutcome::Asked(held_opt) => {
+                            resolution_asked = true;
+                            held_resolution = held_opt;
+                            // Judged at once, on the rejected trial's own
+                            // Gauss-Newton prediction. `NoiseFloor` depends on
+                            // the base alone and stops immediately; for a
+                            // clamped trial `StepDefect` was suppressed in
+                            // `ask_resolution` (`last_judged = None`) while
+                            // retaining the held resolution for later
+                            // unclamped trials.
+                            if let Some((_, verdict)) =
+                                held_resolution.as_ref().and_then(|h| h.last_judged)
+                                && let Some((stop, latched)) = resolution_stop(verdict, mu)
+                            {
+                                converged = latched;
+                                reason = stop;
+                                break 'outer;
+                            }
+                        }
+                        AskOutcome::BaseUnavailable => {
+                            resolution_asked = true;
+                        }
+                        AskOutcome::TrialSkipped => {}
+                    }
+                }
+                if let Some(r) = escalation {
                     exhausted = Some(r);
                     break;
                 }
@@ -2808,6 +3366,9 @@ fn solve_core<S: SystemSource<N>, const N: usize>(
                     sys = new_sys;
                     accepted_this_iteration = true;
                     mu_committed = mu;
+                    // A new base: whatever was measured belonged to the old.
+                    held_resolution = None;
+                    resolution_asked = false;
                 }
                 Err(AssembleFailure::Hard(hard)) => {
                     // The trial never committed; discard its pending
@@ -2910,6 +3471,9 @@ fn solve_core<S: SystemSource<N>, const N: usize>(
             }
             Err(AssembleFailure::Hard(h)) => return Err(h.into_error(iterations)),
         };
+        // Nothing is held on an inexact system, and this re-assembly
+        // replaces `sys` in any case.
+        held_resolution = None;
         if !source.assembly_is_exact() {
             return Err(LMError::InexactAssemblyPersisted {
                 iteration: iterations,
@@ -2976,6 +3540,14 @@ fn solve_core<S: SystemSource<N>, const N: usize>(
         mu_final: mu,
         converged,
         reason,
+        resolution: held_resolution.and_then(|h| {
+            h.last_judged.map(|(p_next, verdict)| ResolutionRecord {
+                resolution: h.resolution,
+                p_base: h.p_base,
+                p_next,
+                verdict,
+            })
+        }),
     })
 }
 
@@ -2984,6 +3556,10 @@ fn solve_core<S: SystemSource<N>, const N: usize>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::optimization::resolution::testing::seeded_normal;
+    use crate::optimization::resolution::{
+        ResolutionMeasurementError, ResolutionOutcome, measure_resolution,
+    };
 
     /// Test domain error.
     #[derive(Debug, PartialEq)]
@@ -6363,6 +6939,376 @@ mod tests {
     const GOLDEN_COST_EVALS: usize = 14;
     const GOLDEN_REJECTED: usize = 5;
 
+    // ── No-hook golden: the driver's bits, every call and every damping ──
+
+    /// Recording wrapper for the no-hook golden. Delegates every
+    /// [`CostProblem`] method to the wrapped problem and appends the call,
+    /// its arguments and its answer to `trace` as raw bits, so a change in
+    /// WHAT the driver asks, in what ORDER, or with which NUMBERS shows up
+    /// as a different trace. It implements no hook beyond what the wrapped
+    /// problem's trait methods provide.
+    struct Rec<P> {
+        inner: P,
+        trace: std::cell::RefCell<Vec<u64>>,
+    }
+
+    impl<P> Rec<P> {
+        fn new(inner: P) -> Self {
+            Self {
+                inner,
+                trace: std::cell::RefCell::new(Vec::new()),
+            }
+        }
+        fn push(&self, tag: u64, words: &[f64]) {
+            let mut t = self.trace.borrow_mut();
+            t.push(tag);
+            t.extend(words.iter().map(|w| w.to_bits()));
+        }
+    }
+
+    const REC_COST: u64 = 0xC0;
+    const REC_COST_ERR: u64 = 0xC1;
+    const REC_CONSTRAIN: u64 = 0xC2;
+    const REC_ACCEPTED: u64 = 0xC3;
+    const REC_REJECTED: u64 = 0xC4;
+    const REC_REFRESH: u64 = 0xC5;
+    const REC_EXACT: u64 = 0xC6;
+    const REC_SDD: u64 = 0xC7;
+    const REC_EVAL: u64 = 0xC8;
+    const REC_EVAL_ERR: u64 = 0xC9;
+    const REC_SYSTEM: u64 = 0xCA;
+    const REC_SOLUTION: u64 = 0xD0;
+    const REC_TRUNCATED: u64 = 0xD1;
+    const REC_SOLVE_ERR: u64 = 0xD2;
+
+    impl<P: CostProblem<N>, const N: usize> CostProblem<N> for Rec<P> {
+        type Error = P::Error;
+        fn evaluate_cost(&mut self, x: &[f64; N]) -> Result<f64, P::Error> {
+            let r = self.inner.evaluate_cost(x);
+            match &r {
+                Ok(c) => {
+                    self.push(REC_COST, x);
+                    self.push(REC_COST, &[*c]);
+                }
+                Err(_) => self.push(REC_COST_ERR, x),
+            }
+            r
+        }
+        fn constrain_step(&mut self, x: &[f64; N], delta: &mut [f64; N]) {
+            self.push(REC_CONSTRAIN, x);
+            self.push(REC_CONSTRAIN, delta);
+            self.inner.constrain_step(x, delta);
+            self.push(REC_CONSTRAIN, delta);
+        }
+        fn on_step_accepted(&mut self, x: &[f64; N]) {
+            self.push(REC_ACCEPTED, x);
+            self.inner.on_step_accepted(x);
+        }
+        fn on_step_rejected(&mut self, x_trial: &[f64; N]) {
+            self.push(REC_REJECTED, x_trial);
+            self.inner.on_step_rejected(x_trial);
+        }
+        fn refresh_model(&mut self, x: &[f64; N]) -> bool {
+            let r = self.inner.refresh_model(x);
+            self.push(REC_REFRESH, x);
+            self.push(REC_REFRESH, &[if r { 1.0 } else { 0.0 }]);
+            r
+        }
+        fn assembly_is_exact(&self) -> bool {
+            let r = self.inner.assembly_is_exact();
+            self.push(REC_EXACT, &[if r { 1.0 } else { 0.0 }]);
+            r
+        }
+        fn second_directional_derivative(
+            &mut self,
+            x: &[f64; N],
+            v: &[f64; N],
+        ) -> Option<Vec<f64>> {
+            let r = self.inner.second_directional_derivative(x, v);
+            self.push(REC_SDD, x);
+            self.push(REC_SDD, v);
+            if let Some(w) = &r {
+                self.push(REC_SDD, w);
+            }
+            r
+        }
+    }
+
+    impl<P: ResidualProblem<N>, const N: usize> ResidualProblem<N> for Rec<P> {
+        fn evaluate(&mut self, x: &[f64; N]) -> Result<NLLSEvaluation<N>, P::Error> {
+            let r = self.inner.evaluate(x);
+            match &r {
+                Ok(e) => {
+                    self.push(REC_EVAL, x);
+                    self.push(REC_EVAL, &[e.cost]);
+                    self.push(REC_EVAL, &e.residuals);
+                }
+                Err(_) => self.push(REC_EVAL_ERR, x),
+            }
+            r
+        }
+    }
+
+    impl<P: SystemProblem<N>, const N: usize> SystemProblem<N> for Rec<P> {
+        fn evaluate_system(&mut self, x: &[f64; N]) -> Result<SystemEvaluation<N>, P::Error> {
+            let r = self.inner.evaluate_system(x);
+            match &r {
+                Ok(s) => {
+                    self.push(REC_SYSTEM, x);
+                    self.push(REC_SYSTEM, &[s.cost]);
+                    self.push(REC_SYSTEM, &s.rhs);
+                }
+                Err(_) => self.push(REC_EVAL_ERR, x),
+            }
+            r
+        }
+    }
+
+    /// Every field of a solution, as raw bits. Used only on problems
+    /// without the resolution hook, so the one field the golden predates
+    /// is asserted rather than digested: such a solve records nothing.
+    fn digest_solution<const N: usize>(sol: &LMSolution<N>, out: &mut Vec<u64>) {
+        assert!(
+            sol.resolution.is_none(),
+            "a problem without the hook recorded a resolution: {:?}",
+            sol.resolution
+        );
+        out.extend(sol.x.iter().map(|v| v.to_bits()));
+        match &sol.covariance {
+            Ok(c) => {
+                out.push(1);
+                for row in c {
+                    out.extend(row.iter().map(|v| v.to_bits()));
+                }
+            }
+            Err(_) => out.push(0),
+        }
+        out.push(sol.cost.to_bits());
+        out.push(sol.data_cost.to_bits());
+        for q in [sol.accepted_step_qnorm, sol.final_gn_qnorm] {
+            match q {
+                Some(v) => out.extend([1, v.to_bits()]),
+                None => out.push(0),
+            }
+        }
+        out.push(sol.gradient_norm_scaled.to_bits());
+        out.extend(
+            [
+                sol.iterations,
+                sol.n_cost_evals,
+                sol.n_rejected_trials,
+                sol.n_invalid_trials,
+                sol.n_accelerated_trials,
+                sol.n_model_refreshes,
+            ]
+            .iter()
+            .map(|&n| n as u64),
+        );
+        out.push(sol.mu_final.to_bits());
+        out.push(sol.converged as u64);
+        match &sol.reason {
+            TerminationReason::GradientTolerance => out.push(1),
+            TerminationReason::StepTolerance => out.push(2),
+            TerminationReason::CostTolerance => out.push(3),
+            TerminationReason::CostNoiseFloor => out.push(7),
+            TerminationReason::MaxIterations => out.push(4),
+            TerminationReason::DampingExhausted { mu } => out.extend([5, mu.to_bits()]),
+            TerminationReason::InnerTrialsExhausted { trials } => out.extend([6, *trials as u64]),
+        }
+    }
+
+    /// The full call trace and solution of one solve, followed by the
+    /// solution of the same solve truncated after every outer iteration
+    /// \\(k = 1, \dots, K\\): the truncated `mu_final` is the damping the
+    /// driver held at the end of iteration \\(k\\), so the sequence records
+    /// every damping value the solve passed through.
+    fn golden_residual<P: ResidualProblem<N>, const N: usize>(
+        make: impl Fn() -> P,
+        x0: [f64; N],
+        cfg: &LMConfig,
+        prior: Option<&NLLSPrior<N>>,
+    ) -> Vec<u64> {
+        let mut rec = Rec::new(make());
+        let sol = solve(&mut rec, x0, cfg, prior);
+        let mut out = rec.trace.into_inner();
+        out.push(REC_SOLUTION);
+        match sol {
+            Ok(sol) => {
+                digest_solution(&sol, &mut out);
+                for k in 1..=sol.iterations {
+                    let mut c = cfg.clone();
+                    c.max_iterations = k;
+                    let s = solve(&mut make(), x0, &c, prior).expect("truncated solve");
+                    out.extend([REC_TRUNCATED, k as u64]);
+                    digest_solution(&s, &mut out);
+                }
+            }
+            Err(_) => out.push(REC_SOLVE_ERR),
+        }
+        out
+    }
+
+    /// [`golden_residual`] for the normal-equations path.
+    fn golden_system<P: SystemProblem<N>, const N: usize>(
+        make: impl Fn() -> P,
+        x0: [f64; N],
+        cfg: &LMConfig,
+    ) -> Vec<u64> {
+        let mut rec = Rec::new(make());
+        let sol = solve_system(&mut rec, x0, cfg);
+        let mut out = rec.trace.into_inner();
+        out.push(REC_SOLUTION);
+        match sol {
+            Ok(sol) => {
+                digest_solution(&sol, &mut out);
+                for k in 1..=sol.iterations {
+                    let mut c = cfg.clone();
+                    c.max_iterations = k;
+                    let s = solve_system(&mut make(), x0, &c).expect("truncated solve");
+                    out.extend([REC_TRUNCATED, k as u64]);
+                    digest_solution(&s, &mut out);
+                }
+            }
+            Err(_) => out.push(REC_SOLVE_ERR),
+        }
+        out
+    }
+
+    /// FNV-1a over the little-endian bytes of the trace.
+    fn fnv1a(words: &[u64]) -> u64 {
+        let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+        for w in words {
+            for b in w.to_le_bytes() {
+                h ^= b as u64;
+                h = h.wrapping_mul(0x0000_0100_0000_01b3);
+            }
+        }
+        h
+    }
+
+    /// The adversarial cost of `test_reason_damping_exhausted_on_adversarial_cost`
+    /// at module scope: every trial is rejected and the solve ends on the
+    /// damping cap.
+    struct GoldenAdversarial;
+    impl CostProblem<1> for GoldenAdversarial {
+        type Error = TestError;
+        fn evaluate_cost(&mut self, _x: &[f64; 1]) -> Result<f64, TestError> {
+            Ok(10.0)
+        }
+    }
+    impl ResidualProblem<1> for GoldenAdversarial {
+        fn evaluate(&mut self, _x: &[f64; 1]) -> Result<NLLSEvaluation<1>, TestError> {
+            Ok(NLLSEvaluation {
+                residuals: vec![1.0],
+                jacobian: vec![[1.0]],
+                cost: 1.0,
+            })
+        }
+    }
+
+    /// The golden cases: existing test problems under the configurations
+    /// their own tests use (pure fixed-order IEEE 754 arithmetic, no `libm`
+    /// calls so the hashes are identical across platforms). Rejections occur
+    /// in `rosenbrock`, `overshoot`, `adversarial` and `served`.
+    fn golden_cases() -> Vec<(&'static str, Vec<u64>)> {
+        let no_tolerances = || {
+            let mut c = config();
+            c.gtol = 0.0;
+            c.qtol = 0.0;
+            c.xtol = 0.0;
+            c.ftol = 0.0;
+            c
+        };
+        let served = {
+            let mut c = config();
+            c.max_iterations = 300;
+            c
+        };
+        let prior = NLLSPrior {
+            mean: [0.0],
+            covariance_inv: [[1.0]],
+        };
+        vec![
+            (
+                "rosenbrock",
+                golden_residual(|| Tracked::new(rosenbrock), [-1.0, 1.0], &config(), None),
+            ),
+            (
+                "overshoot",
+                golden_residual(|| Tracked::new(overshoot_rational), [6.5], &config(), None),
+            ),
+            (
+                "quad_system",
+                golden_system(
+                    || QuadSystem {
+                        q: [[2.0, 0.0], [0.0, 8.0]],
+                        a: [1.0, 2.0],
+                        c: 3.0,
+                    },
+                    [10.0, -4.0],
+                    &config(),
+                ),
+            ),
+            (
+                "prior_map",
+                golden_residual(
+                    || Tracked::new(|x: &[f64; 1]| (vec![x[0] - 10.0], vec![[1.0]])),
+                    [0.0],
+                    &config(),
+                    Some(&prior),
+                ),
+            ),
+            (
+                "adversarial",
+                golden_residual(|| GoldenAdversarial, [5.0], &no_tolerances(), None),
+            ),
+            (
+                "served",
+                golden_residual(
+                    || {
+                        let mut p = ServedLinearization::new();
+                        p.allowance = 50.0;
+                        p
+                    },
+                    [5.0],
+                    &served,
+                    None,
+                ),
+            ),
+        ]
+    }
+
+    /// Prints every golden case (name, word count, FNV-1a, rejected-trial
+    /// count and the full trace in hex). Run with `--ignored --nocapture`
+    /// to regenerate the record.
+    #[test]
+    #[ignore = "prints the no-hook golden record; run explicitly"]
+    fn print_no_hook_golden() {
+        for (name, words) in golden_cases() {
+            let rejections = words.iter().filter(|&&w| w == REC_REJECTED).count();
+            println!(
+                "GOLDEN {name} words={} fnv1a={:#018x} rejected_notices~{rejections}",
+                words.len(),
+                fnv1a(&words)
+            );
+            let hex: Vec<String> = words.iter().map(|w| format!("{w:016x}")).collect();
+            println!("TRACE {name} {}", hex.join(" "));
+        }
+    }
+
+    /// The no-hook golden: `(case, trace words, FNV-1a)` for the six
+    /// `libm`-free cases (fixed-order IEEE 754 arithmetic, so identical on
+    /// every platform). `geo_sqrt` (which calls `libm::hypot` inside Givens
+    /// QR) is verified dynamically against an explicit `Ok(None)` hook.
+    const NO_HOOK_GOLDEN: [(&str, usize, u64); 6] = [
+        ("rosenbrock", 1010, 0xdf9a_84c6_0720_3bc3),
+        ("overshoot", 518, 0x1573_42d7_4845_8a92),
+        ("quad_system", 235, 0xf816_46dd_9232_f880),
+        ("prior_map", 188, 0x8cee_1ab0_abd4_49bf),
+        ("adversarial", 239, 0x10ad_6510_02bf_4b07),
+        ("served", 16860, 0xf8c1_44c5_ac84_5dd5),
+    ];
+
     // ── Cost resolution ──
 
     fn res(epsilon: f64, s_e: f64) -> CostResolution {
@@ -6499,5 +7445,1363 @@ mod tests {
         // The refusal names its input when displayed.
         let shown = ResolutionInputError::Epsilon { value: -1.0 }.to_string();
         assert!(shown.contains("epsilon") && shown.contains("-1"), "{shown}");
+    }
+
+    /// Delegates every method to `inner` and answers the resolution hook
+    /// with `answer(base, ask_number)`, logging each base it was asked at
+    /// and whether the system was exact then. `constrains` counts the
+    /// driver's `constrain_step` calls: one per trial whose damped system
+    /// factorized (without geodesic acceleration), so it counts
+    /// factorizations.
+    struct Hooked<P, F> {
+        inner: P,
+        answer: F,
+        asks: Vec<(Vec<f64>, bool)>,
+        constrains: usize,
+    }
+
+    impl<P, F> Hooked<P, F> {
+        fn new(inner: P, answer: F) -> Self {
+            Self {
+                inner,
+                answer,
+                asks: Vec::new(),
+                constrains: 0,
+            }
+        }
+    }
+
+    impl<P, F, const N: usize> CostProblem<N> for Hooked<P, F>
+    where
+        P: CostProblem<N>,
+        F: FnMut(&ResolutionBase<N>, usize) -> Option<CostResolution>,
+    {
+        type Error = P::Error;
+        fn evaluate_cost(&mut self, x: &[f64; N]) -> Result<f64, P::Error> {
+            self.inner.evaluate_cost(x)
+        }
+        fn constrain_step(&mut self, x: &[f64; N], delta: &mut [f64; N]) {
+            self.constrains += 1;
+            self.inner.constrain_step(x, delta)
+        }
+        fn on_step_accepted(&mut self, x: &[f64; N]) {
+            self.inner.on_step_accepted(x)
+        }
+        fn on_step_rejected(&mut self, x_trial: &[f64; N]) {
+            self.inner.on_step_rejected(x_trial)
+        }
+        fn refresh_model(&mut self, x: &[f64; N]) -> bool {
+            self.inner.refresh_model(x)
+        }
+        fn assembly_is_exact(&self) -> bool {
+            self.inner.assembly_is_exact()
+        }
+        fn second_directional_derivative(
+            &mut self,
+            x: &[f64; N],
+            v: &[f64; N],
+        ) -> Option<Vec<f64>> {
+            self.inner.second_directional_derivative(x, v)
+        }
+        fn cost_resolution(
+            &mut self,
+            base: &ResolutionBase<N>,
+        ) -> Result<Option<CostResolution>, P::Error> {
+            let exact = self.inner.assembly_is_exact();
+            self.asks.push((base.x.to_vec(), exact));
+            Ok((self.answer)(base, self.asks.len()))
+        }
+    }
+
+    impl<P, F, const N: usize> ResidualProblem<N> for Hooked<P, F>
+    where
+        P: ResidualProblem<N>,
+        F: FnMut(&ResolutionBase<N>, usize) -> Option<CostResolution>,
+    {
+        fn evaluate(&mut self, x: &[f64; N]) -> Result<NLLSEvaluation<N>, P::Error> {
+            self.inner.evaluate(x)
+        }
+    }
+
+    impl<P, F, const N: usize> SystemProblem<N> for Hooked<P, F>
+    where
+        P: SystemProblem<N>,
+        F: FnMut(&ResolutionBase<N>, usize) -> Option<CostResolution>,
+    {
+        fn evaluate_system(&mut self, x: &[f64; N]) -> Result<SystemEvaluation<N>, P::Error> {
+            self.inner.evaluate_system(x)
+        }
+    }
+
+    /// N1 at the driver: a resolution a problem returns with a bad field,
+    /// or a bar that admits no verdict, fails the solve by name on receipt
+    /// rather than reading as "no resolution".
+    #[test]
+    fn n1_a_bad_resolution_from_a_problem_is_refused_by_name() {
+        let run = |answer: CostResolution, bar: f64| {
+            let mut p = Hooked::new(
+                Tracked::new(overshoot_rational as fn(&[f64; 1]) -> Resid1),
+                move |_: &ResolutionBase<1>, _: usize| Some(answer),
+            );
+            let mut cfg = config();
+            cfg.min_relative_decrease = bar;
+            let err = solve(&mut p, [6.5], &cfg, None).unwrap_err();
+            assert_eq!(p.asks.len(), 1, "refused at the first answer");
+            err
+        };
+        match run(res(f64::NAN, 0.0), 1e-4) {
+            LMError::InvalidResolution {
+                defect: ResolutionInputError::Epsilon { value },
+                ..
+            } if value.is_nan() => {}
+            other => panic!("{other:?}"),
+        }
+        match run(res(1.0, -1.0), 1e-4) {
+            LMError::InvalidResolution { defect, .. } => {
+                assert_eq!(defect, ResolutionInputError::NoiseNorm { value: -1.0 })
+            }
+            other => panic!("{other:?}"),
+        }
+        match run(res(1.0, 0.0), 1.0) {
+            LMError::InvalidResolution { defect, .. } => {
+                assert_eq!(
+                    defect,
+                    ResolutionInputError::MinRelativeDecrease { value: 1.0 }
+                )
+            }
+            other => panic!("{other:?}"),
+        }
+    }
+
+    /// A problem without the hook reproduces the pre-change golden bit for
+    /// bit on the six `libm`-free cases, and `geo_sqrt` (which uses Givens
+    /// QR / `libm::hypot`) produces identical trace bits whether using the
+    /// default hook or an explicit `Ok(None)` hook.
+    #[test]
+    fn a_problem_without_the_hook_reproduces_the_pre_change_golden() {
+        let cases = golden_cases();
+        assert_eq!(cases.len(), NO_HOOK_GOLDEN.len());
+        for ((name, words), (g_name, g_len, g_hash)) in cases.iter().zip(NO_HOOK_GOLDEN) {
+            assert_eq!(*name, g_name);
+            assert_eq!(words.len(), g_len, "{name}: trace length changed");
+            assert_eq!(fnv1a(words), g_hash, "{name}: trace bits changed");
+        }
+        for name in ["rosenbrock", "overshoot", "adversarial", "served"] {
+            let words = &cases.iter().find(|(n, _)| *n == name).unwrap().1;
+            assert!(
+                words.contains(&REC_REJECTED),
+                "{name}: the golden must exercise the rejection path the hook is asked on"
+            );
+        }
+        // Cross-platform bit-identity for `geo_sqrt` (avoids hardcoding
+        // platform `libm::hypot` bits across macOS libSystem and Linux glibc).
+        let mut geo_cfg = config();
+        geo_cfg.geodesic_acceleration = true;
+        geo_cfg.square_root_solve = true;
+        geo_cfg.max_iterations = 500;
+        let default_trace = golden_residual(
+            || RosenbrockGeo {
+                hook_calls: std::cell::Cell::new(0),
+            },
+            [-1.2, 1.0],
+            &geo_cfg,
+            None,
+        );
+        let declining_trace = golden_residual(
+            || {
+                Hooked::new(
+                    RosenbrockGeo {
+                        hook_calls: std::cell::Cell::new(0),
+                    },
+                    |_: &ResolutionBase<2>, _: usize| None,
+                )
+            },
+            [-1.2, 1.0],
+            &geo_cfg,
+            None,
+        );
+        assert_eq!(
+            default_trace, declining_trace,
+            "geo_sqrt trace must match bit-for-bit between default and declining hook"
+        );
+    }
+
+    /// The test's measuring helper: [`measure_resolution`] along the base's
+    /// undamped Gauss-Newton step, each probe the problem's own trial
+    /// evaluation at \\(\mathbf{x}_B + t\,\mathbf{h}_{\text{GN}}\\) in the
+    /// DRIVER's objective ([`ResolutionBase::objective`]), followed by
+    /// `on_step_rejected` as the hook's contract asks.
+    fn probe_along_gn<P: CostProblem<N>, const N: usize>(
+        problem: &mut P,
+        base: &ResolutionBase<N>,
+    ) -> Result<ResolutionOutcome, ResolutionMeasurementError<P::Error>> {
+        measure_resolution(base.cost, base.p_base, base.p_trial, |t| {
+            let mut x = base.x;
+            for i in 0..N {
+                x[i] += t * base.h_gn[i];
+            }
+            let f = problem.evaluate_cost(&x);
+            problem.on_step_rejected(&x);
+            f.map(|c| base.objective(&x, c))
+        })
+    }
+
+    /// The hook answer a test problem gives: the measured
+    /// \\(\varepsilon\\), and \\(s_e = 0\\) because the test problems'
+    /// residuals carry no noise. A probe's own failure is the hook's `Err`;
+    /// any outcome other than a measurement fails the test loudly.
+    fn measured_resolution<P: CostProblem<N>, const N: usize>(
+        problem: &mut P,
+        base: &ResolutionBase<N>,
+    ) -> Result<Option<CostResolution>, P::Error> {
+        match probe_along_gn(problem, base) {
+            Ok(ResolutionOutcome::Measured(m)) => Ok(Some(CostResolution {
+                epsilon: m.epsilon,
+                s_e: 0.0,
+            })),
+            Ok(other) => panic!("the measurement did not resolve: {other:?}"),
+            Err(ResolutionMeasurementError::Probe { source, .. }) => Err(source),
+            Err(other) => panic!("the measurement refused its inputs: {other:?}"),
+        }
+    }
+
+    /// Linear residuals (overdetermined, nonzero at the minimum) with seeded
+    /// additive noise of standard deviation `sigma` on the COST. The
+    /// Gauss-Newton model is exact along any line for linear residuals, so
+    /// every defect a measurement sees is noise, of known scale.
+    struct NoisyLinear {
+        seed: u64,
+        sigma: f64,
+        /// Whether the hook measures (through the driver) or declines.
+        hook: bool,
+    }
+
+    impl NoisyLinear {
+        fn residuals(x: &[f64; 2]) -> (Vec<f64>, Vec<[f64; 2]>) {
+            (
+                vec![x[0] - 1.0, x[1] - 2.0, 0.5 * (x[0] + x[1]) - 1.4],
+                vec![[1.0, 0.0], [0.0, 1.0], [0.5, 0.5]],
+            )
+        }
+        fn cost(&self, x: &[f64; 2]) -> f64 {
+            let (r, _) = Self::residuals(x);
+            r.iter().map(|v| v * v).sum::<f64>() + self.sigma * seeded_normal(self.seed, x)
+        }
+    }
+
+    impl CostProblem<2> for NoisyLinear {
+        type Error = TestError;
+        fn evaluate_cost(&mut self, x: &[f64; 2]) -> Result<f64, TestError> {
+            Ok(self.cost(x))
+        }
+        fn cost_resolution(
+            &mut self,
+            base: &ResolutionBase<2>,
+        ) -> Result<Option<CostResolution>, TestError> {
+            if !self.hook {
+                return Ok(None);
+            }
+            measured_resolution(self, base)
+        }
+    }
+
+    impl ResidualProblem<2> for NoisyLinear {
+        fn evaluate(&mut self, x: &[f64; 2]) -> Result<NLLSEvaluation<2>, TestError> {
+            let (residuals, jacobian) = Self::residuals(x);
+            Ok(NLLSEvaluation {
+                residuals,
+                jacobian,
+                cost: self.cost(x),
+            })
+        }
+    }
+
+    const N3_SIGMA: f64 = 1e-6;
+
+    /// The weak prior N3 runs under, so the measurement must compare its
+    /// flights in the DRIVER's objective (a missed prior reads as a smooth
+    /// defect many orders above the noise).
+    fn n3_prior() -> NLLSPrior<2> {
+        NLLSPrior {
+            mean: [1.2, 1.8],
+            covariance_inv: [[0.01, 0.0], [0.0, 0.01]],
+        }
+    }
+
+    /// Through a whole solve: with every tolerance off, the noisy fit
+    /// reaches its noise floor, the first rejection there measures it, and
+    /// the solve stops by name with `CostNoiseFloor` and a published
+    /// \\(\beta\\). Without the hook the same solve runs its budget out.
+    #[test]
+    fn noisy_fit_stops_at_its_noise_floor_by_name() {
+        let mut cfg = config();
+        cfg.gtol = 0.0;
+        cfg.qtol = 0.0;
+        cfg.xtol = 0.0;
+        cfg.ftol = 0.0;
+        cfg.max_iterations = 200;
+        let prior = n3_prior();
+        let run = |hook: bool| {
+            let mut p = NoisyLinear {
+                seed: 7,
+                sigma: N3_SIGMA,
+                hook,
+            };
+            solve(&mut p, [0.0, 0.0], &cfg, Some(&prior)).unwrap()
+        };
+
+        let sol = run(true);
+        assert!(sol.converged, "{:?}", sol.reason);
+        assert_eq!(sol.reason, TerminationReason::CostNoiseFloor);
+        let rec = sol.resolution.expect("the stop records its resolution");
+        let ResolutionVerdict::NoiseFloor { beta } = rec.verdict else {
+            panic!("{:?}", rec.verdict)
+        };
+        let root = rec.p_base.sqrt() + rec.resolution.s_e.sqrt();
+        assert_eq!(beta.to_bits(), (root * root).to_bits());
+        let b = cfg.min_relative_decrease;
+        assert!((1.0 - b) * rec.p_base <= 2.0 * rec.resolution.epsilon);
+        // Bracket: eps / sigma_n in [1.5, 7].
+        assert!(
+            (1.5..=7.0).contains(&(rec.resolution.epsilon / N3_SIGMA)),
+            "epsilon = {:e}",
+            rec.resolution.epsilon
+        );
+        // At the noise-free MAP point of data + prior, to within the reach
+        // of a cost noise of 1e-6 (|dx| ~ sqrt(noise / curvature) ~ 1e-3).
+        let mut quiet = NoisyLinear {
+            seed: 7,
+            sigma: 0.0,
+            hook: false,
+        };
+        let map = solve(&mut quiet, [0.0, 0.0], &config(), Some(&prior)).unwrap();
+        assert!(map.converged, "{:?}", map.reason);
+        for i in 0..2 {
+            assert!(
+                (sol.x[i] - map.x[i]).abs() < 1e-2,
+                "x = {:?}, MAP = {:?}",
+                sol.x,
+                map.x
+            );
+        }
+        assert!(sol.iterations < 50, "{} iterations", sol.iterations);
+
+        let blind = run(false);
+        assert!(!blind.converged, "{:?}", blind.reason);
+        assert!(blind.resolution.is_none());
+    }
+
+    /// A threefold overstep on a quantized cost, on the normal-equations
+    /// path. The true cost is \\(\Phi = q\,\mathrm{round}((C + k x^2)/q)\\)
+    /// with \\(k = 3\\); the system the problem reports is the smooth one
+    /// with curvature \\(a = k/3\\), so the Gauss-Newton step is three times
+    /// the distance to the minimizer (the \\(c = 3\\) step). With
+    /// \\(C = 9.6\,q\\) (N4's `c`) the whole smooth cost below the base's bin
+    /// edge \\(10.5\,q\\) rounds to \\(10\,q\\): from a base with
+    /// \\(C + k x^2 < 10.5\,q\\) the quantized cost cannot fall and every
+    /// trial is rejected, while \\(p_{\text{base}} = 3 k x^2\\) reaches
+    /// \\(2.7\,q\\), above what the quanta resolve.
+    struct QuantizedOverstep {
+        q: f64,
+        c: f64,
+    }
+
+    impl QuantizedOverstep {
+        const K: f64 = 3.0;
+        const A: f64 = 1.0;
+        fn cost(&self, x: f64) -> f64 {
+            self.q * ((self.c + Self::K * x * x) / self.q).round()
+        }
+    }
+
+    impl CostProblem<1> for QuantizedOverstep {
+        type Error = TestError;
+        fn evaluate_cost(&mut self, x: &[f64; 1]) -> Result<f64, TestError> {
+            Ok(self.cost(x[0]))
+        }
+    }
+
+    impl SystemProblem<1> for QuantizedOverstep {
+        fn evaluate_system(&mut self, x: &[f64; 1]) -> Result<SystemEvaluation<1>, TestError> {
+            Ok(SystemEvaluation {
+                cost: self.cost(x[0]),
+                normal: [[Self::A]],
+                rhs: [-Self::K * x[0]],
+            })
+        }
+    }
+
+    /// N4: a deliberate step defect, its resolution MEASURED through
+    /// [`measure_resolution`] along the base's Gauss-Newton step, ends
+    /// `DampingExhausted` at a damping far below the cap, at the base, with
+    /// the verdict recorded; without the hook the same problem escalates past
+    /// the cap.
+    #[test]
+    fn n4_a_step_defect_ends_damping_exhausted_far_below_the_cap() {
+        let q = 1.0;
+        let x0 = [0.54];
+        let mut cfg = config();
+        let mut p = Hooked::new(
+            QuantizedOverstep { q, c: 9.6 },
+            move |base: &ResolutionBase<1>, _: usize| {
+                measured_resolution(&mut QuantizedOverstep { q, c: 9.6 }, base)
+                    .expect("a quantized cost evaluates everywhere")
+            },
+        );
+        let sol = solve_system(&mut p, x0, &cfg).unwrap();
+        assert!(!sol.converged, "a step defect is not a convergence");
+        let TerminationReason::DampingExhausted { mu } = sol.reason else {
+            panic!("{:?}", sol.reason)
+        };
+        assert!(
+            mu < 1e3 && mu * 1e25 < cfg.mu_max,
+            "mu = {mu:e} vs mu_max = {:e}",
+            cfg.mu_max
+        );
+        assert_eq!(mu.to_bits(), sol.mu_final.to_bits());
+        assert_eq!(sol.x, x0, "the base is delivered");
+        assert_eq!(sol.cost, 10.0);
+        assert_eq!(p.asks.len(), 1, "asked once, at the first rejection");
+        let rec = sol.resolution.expect("the stop records its resolution");
+        assert_eq!(rec.verdict, ResolutionVerdict::StepDefect);
+        let b = cfg.min_relative_decrease;
+        let p_next = rec.p_next;
+        let floor = 2.0 * rec.resolution.epsilon;
+        assert!(
+            (1.0 - b) * p_next <= floor && floor < (1.0 - b) * rec.p_base,
+            "(1-b) p_next = {:e}, 2 eps = {floor:e}, (1-b) p_base = {:e}",
+            (1.0 - b) * p_next,
+            (1.0 - b) * rec.p_base
+        );
+        // The trial the verdict stopped never flew.
+        assert_eq!(sol.n_cost_evals, sol.n_rejected_trials);
+        // Not declared: what the measurement saw at the base.
+        let _seen = probe_along_gn(
+            &mut QuantizedOverstep { q, c: 9.6 },
+            &ResolutionBase {
+                x: x0,
+                cost: sol.cost,
+                h_gn: [-3.0 * x0[0]],
+                p_base: rec.p_base,
+                p_trial: rec.p_base,
+                prior: None,
+            },
+        )
+        .unwrap();
+
+        // Without the hook: damping runs past the cap.
+        cfg.max_inner_trials = 100;
+        let blind = solve_system(&mut QuantizedOverstep { q, c: 9.6 }, x0, &cfg).unwrap();
+        let TerminationReason::DampingExhausted { mu: blind_mu } = blind.reason else {
+            panic!("{:?}", blind.reason)
+        };
+        assert!(blind_mu > cfg.mu_max, "{blind_mu:e}");
+        assert!(blind.resolution.is_none());
+    }
+
+    /// overshoot_rational behind a staged-state ledger: every trial
+    /// evaluation stages its point and must be followed by exactly one
+    /// accepted or rejected notice for that point before anything else is
+    /// evaluated. The hook measures through the same ledger and then answers
+    /// with a zero resolution, so every verdict is `Resolvable` and the
+    /// driver's walk must be the no-hook walk.
+    struct Paired {
+        hook: bool,
+        pending: Option<f64>,
+        in_hook: bool,
+        violations: Vec<String>,
+        /// Driver-initiated events only (flights excluded).
+        events: Vec<(&'static str, u64)>,
+        flights: usize,
+        asks: usize,
+    }
+
+    impl Paired {
+        fn new(hook: bool) -> Self {
+            Self {
+                hook,
+                pending: None,
+                in_hook: false,
+                violations: Vec::new(),
+                events: Vec::new(),
+                flights: 0,
+                asks: 0,
+            }
+        }
+        fn log(&mut self, kind: &'static str, x: f64) {
+            if !self.in_hook {
+                self.events.push((kind, x.to_bits()));
+            }
+        }
+    }
+
+    impl CostProblem<1> for Paired {
+        type Error = TestError;
+        fn evaluate_cost(&mut self, x: &[f64; 1]) -> Result<f64, TestError> {
+            if let Some(p) = self.pending {
+                self.violations
+                    .push(format!("trial at {} evaluated while {p} staged", x[0]));
+            }
+            self.pending = Some(x[0]);
+            if self.in_hook {
+                self.flights += 1;
+            }
+            self.log("cost", x[0]);
+            let (r, _) = overshoot_rational(x);
+            Ok(r[0] * r[0])
+        }
+        fn on_step_accepted(&mut self, x: &[f64; 1]) {
+            if self.pending.is_some_and(|p| p != x[0]) {
+                self.violations
+                    .push(format!("accepted {} while {:?} staged", x[0], self.pending));
+            }
+            self.pending = None;
+            self.log("accepted", x[0]);
+        }
+        fn on_step_rejected(&mut self, x: &[f64; 1]) {
+            if self.pending != Some(x[0]) {
+                self.violations.push(format!(
+                    "rejection notice for {} with {:?} staged",
+                    x[0], self.pending
+                ));
+            }
+            self.pending = None;
+            self.log("rejected", x[0]);
+        }
+        fn cost_resolution(
+            &mut self,
+            base: &ResolutionBase<1>,
+        ) -> Result<Option<CostResolution>, TestError> {
+            if !self.hook {
+                return Ok(None);
+            }
+            self.asks += 1;
+            if let Some(p) = self.pending {
+                self.violations
+                    .push(format!("asked at {} while {p} staged", base.x[0]));
+            }
+            if self.events.last().map(|e| e.0) != Some("rejected") {
+                self.violations.push(format!(
+                    "asked at {} not right after a rejection",
+                    base.x[0]
+                ));
+            }
+            self.in_hook = true;
+            let _ = probe_along_gn(self, base);
+            self.in_hook = false;
+            Ok(Some(res(0.0, 0.0)))
+        }
+    }
+
+    impl ResidualProblem<1> for Paired {
+        fn evaluate(&mut self, x: &[f64; 1]) -> Result<NLLSEvaluation<1>, TestError> {
+            if self.pending.is_some_and(|p| p != x[0]) {
+                self.violations.push(format!(
+                    "full evaluation at {} while {:?} staged",
+                    x[0], self.pending
+                ));
+            }
+            self.log("evaluate", x[0]);
+            let (residuals, jacobian) = overshoot_rational(x);
+            let cost = residuals[0] * residuals[0];
+            Ok(NLLSEvaluation {
+                residuals,
+                jacobian,
+                cost,
+            })
+        }
+    }
+
+    /// N5: every trial the driver or the measurement evaluates is paired
+    /// with exactly one notice for that point; the hook is asked with
+    /// nothing staged, right after a rejection; the measurement leaves the
+    /// driver's walk, counts and bits exactly as without the hook.
+    #[test]
+    fn n5_accepted_and_rejected_notices_stay_paired_around_the_measurement() {
+        let run = |hook: bool| {
+            let mut p = Paired::new(hook);
+            let sol = solve(&mut p, [6.5], &config(), None).unwrap();
+            (sol, p)
+        };
+        let (with, p) = run(true);
+        let (without, q) = run(false);
+        assert!(p.violations.is_empty(), "{:#?}", p.violations);
+        assert!(q.violations.is_empty(), "{:#?}", q.violations);
+        assert_eq!(p.pending, None, "a staged trial outlived the solve");
+        assert!(p.asks > 0 && p.flights > 0, "the measurement never ran");
+        // No side effect on the driver: the same walk, the same bits.
+        assert_eq!(p.events, q.events, "the driver's walk changed");
+        assert_eq!(with.x[0].to_bits(), without.x[0].to_bits());
+        assert_eq!(with.cost.to_bits(), without.cost.to_bits());
+        assert_eq!(with.mu_final.to_bits(), without.mu_final.to_bits());
+        assert_eq!(with.reason, without.reason);
+        assert_eq!(with.iterations, without.iterations);
+        assert_eq!(with.n_cost_evals, without.n_cost_evals, "flights counted");
+        assert_eq!(with.n_rejected_trials, without.n_rejected_trials);
+    }
+
+    /// The hook's schedule: asked at most once per base, only on an exact
+    /// assembly, and a held answer is dropped when the base moves, so a stop
+    /// fires only on a resolution measured at the base it stops on.
+    #[test]
+    fn n5_asked_once_per_base_only_on_exact_assemblies_and_never_cached_across_bases() {
+        // (a) The served-linearization walk rejects on inexact (served)
+        // systems and on exact ones; the hook may only see the latter.
+        let mut p = ServedLinearization::new();
+        p.allowance = 50.0;
+        let mut cfg = config();
+        cfg.max_iterations = 300;
+        let mut hooked = Hooked::new(p, |_: &ResolutionBase<1>, _: usize| None);
+        let sol = solve(&mut hooked, [5.0], &cfg, None).unwrap();
+        assert!(sol.converged, "{:?}", sol.reason);
+        assert!(!hooked.asks.is_empty(), "no exact base ever rejected");
+        assert!(
+            hooked.asks.iter().all(|(_, exact)| *exact),
+            "asked on an inexact assembly"
+        );
+        let mut bases: Vec<u64> = hooked.asks.iter().map(|(x, _)| x[0].to_bits()).collect();
+        let n = bases.len();
+        bases.sort_unstable();
+        bases.dedup();
+        assert_eq!(bases.len(), n, "asked twice at one base");
+
+        // (b) Two bases with rejections (Rosenbrock from (-1.2, 1) under the
+        // default configuration rejects at two): the first answers a
+        // resolution so fine every trial is resolvable, the second one so
+        // coarse its base is a noise floor. The stop must come from the
+        // second, at the second base; a driver that carried the first answer
+        // across the acceptance would never ask again and would walk on to
+        // the minimum.
+        let mut hooked = Hooked::new(
+            Tracked::new(rosenbrock),
+            |_: &ResolutionBase<2>, ask: usize| {
+                Some(if ask == 1 {
+                    res(0.0, 0.0)
+                } else {
+                    res(1e300, 0.0)
+                })
+            },
+        );
+        let sol = solve(&mut hooked, [-1.2, 1.0], &config(), None).unwrap();
+        assert_eq!(hooked.asks.len(), 2, "{:?}", hooked.asks);
+        assert_ne!(hooked.asks[0].0, hooked.asks[1].0, "the base moved");
+        assert_eq!(sol.reason, TerminationReason::CostNoiseFloor);
+        assert_eq!(
+            sol.x.to_vec(),
+            hooked.asks[1].0,
+            "stopped at the measured base"
+        );
+        let rec = sol.resolution.unwrap();
+        assert_eq!(rec.resolution.epsilon, 1e300);
+        assert!(matches!(rec.verdict, ResolutionVerdict::NoiseFloor { .. }));
+    }
+
+    /// An answer that makes the first damped rejection a noise floor stops
+    /// the solve at the ask, with no further factorization: every factorized
+    /// trial (counted through `constrain_step`) is a trial whose cost was
+    /// evaluated. The same holds for a step defect at the ask, which stops
+    /// at the damping the next trial would have carried. Both records judge
+    /// the rejected trial's own prediction.
+    #[test]
+    fn base_only_stop_is_decided_at_the_ask_without_another_factorization() {
+        let p_trials = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let run = |answer: fn(&ResolutionBase<1>) -> CostResolution| {
+            let seen = p_trials.clone();
+            let mut p = Hooked::new(
+                Tracked::new(overshoot_rational as fn(&[f64; 1]) -> Resid1),
+                move |base: &ResolutionBase<1>, _: usize| {
+                    seen.borrow_mut().push(base.p_trial);
+                    Some(answer(base))
+                },
+            );
+            let sol = solve(&mut p, [6.5], &config(), None).unwrap();
+            let constrains = p.constrains;
+            let asks = p.asks;
+            (sol, constrains, asks)
+        };
+
+        // Noise floor: epsilon = p_base puts the base at its floor.
+        let (sol, constrains, asks) = run(|base| res(base.p_base, 0.0));
+        assert_eq!(asks.len(), 1, "{asks:?}");
+        assert!(sol.converged, "{:?}", sol.reason);
+        assert_eq!(sol.reason, TerminationReason::CostNoiseFloor);
+        assert_eq!(sol.x.to_vec(), asks[0].0, "stopped at the measured base");
+        assert_eq!(
+            constrains, sol.n_cost_evals,
+            "a factorization after the ask: {constrains} factorized trials, {} evaluated",
+            sol.n_cost_evals
+        );
+        let rec = sol.resolution.expect("the stop records its resolution");
+        let p_trial = p_trials.borrow()[0];
+        assert_eq!(rec.p_next.to_bits(), p_trial.to_bits());
+        assert!(matches!(rec.verdict, ResolutionVerdict::NoiseFloor { .. }));
+
+        // Step defect: 2 epsilon = (1 - b) p_trial puts the rejected trial
+        // (and every more damped one) exactly at the floor and leaves the
+        // base, whose undamped prediction is larger, resolvable.
+        p_trials.borrow_mut().clear();
+        let (sol, constrains, asks) = run(|base| {
+            let b = config().min_relative_decrease;
+            res(0.5 * ((1.0 - b) * base.p_trial), 0.0)
+        });
+        assert_eq!(asks.len(), 1, "{asks:?}");
+        assert!(!sol.converged);
+        let TerminationReason::DampingExhausted { mu } = sol.reason else {
+            panic!("{:?}", sol.reason)
+        };
+        assert_eq!(mu.to_bits(), sol.mu_final.to_bits());
+        assert!(mu < 1e3, "mu = {mu:e}");
+        assert_eq!(sol.x.to_vec(), asks[0].0);
+        assert_eq!(constrains, sol.n_cost_evals);
+        let rec = sol.resolution.expect("the stop records its resolution");
+        assert_eq!(rec.verdict, ResolutionVerdict::StepDefect);
+        let p_trial = p_trials.borrow()[0];
+        assert_eq!(rec.p_next.to_bits(), p_trial.to_bits());
+    }
+
+    /// overshoot_rational whose resolution measurement fails.
+    struct RefusingMeasurement {
+        asks: usize,
+    }
+
+    impl CostProblem<1> for RefusingMeasurement {
+        type Error = TestError;
+        fn evaluate_cost(&mut self, x: &[f64; 1]) -> Result<f64, TestError> {
+            let (r, _) = overshoot_rational(x);
+            Ok(r[0] * r[0])
+        }
+        fn cost_resolution(
+            &mut self,
+            _base: &ResolutionBase<1>,
+        ) -> Result<Option<CostResolution>, TestError> {
+            self.asks += 1;
+            Err(TestError("a probe evaluation failed"))
+        }
+    }
+
+    impl ResidualProblem<1> for RefusingMeasurement {
+        fn evaluate(&mut self, x: &[f64; 1]) -> Result<NLLSEvaluation<1>, TestError> {
+            let (residuals, jacobian) = overshoot_rational(x);
+            let cost = residuals[0] * residuals[0];
+            Ok(NLLSEvaluation {
+                residuals,
+                jacobian,
+                cost,
+            })
+        }
+    }
+
+    /// A-refuse: a hook that fails surfaces as `ResolutionMeasurementFailed`
+    /// with its source, at the first ask, never as "no resolution".
+    #[test]
+    fn a_refuse_a_failing_measurement_fails_the_solve_with_its_source() {
+        let mut p = RefusingMeasurement { asks: 0 };
+        let err = solve(&mut p, [6.5], &config(), None).unwrap_err();
+        assert_eq!(p.asks, 1);
+        let shown = err.to_string();
+        match &err {
+            LMError::ResolutionMeasurementFailed { iteration, source } => {
+                assert!(*iteration >= 1, "iteration {iteration}");
+                assert_eq!(*source, TestError("a probe evaluation failed"));
+            }
+            other => panic!("{other:?}"),
+        }
+        let chained = std::error::Error::source(&err).expect("the source is chained");
+        assert_eq!(chained.to_string(), "a probe evaluation failed");
+        assert!(shown.contains("a probe evaluation failed"), "{shown}");
+    }
+
+    /// A quantized threefold overstep (`C = 9.51 q`, `x0 = 0.5`), measured at
+    /// the driver's own ask, is never reported as a gradient mismatch.
+    #[test]
+    fn quantized_overstep_at_driver_ask_is_never_a_gradient_mismatch() {
+        let q = 1.0;
+        let seen = std::rc::Rc::new(std::cell::RefCell::new(None));
+        let record = seen.clone();
+        let mut p = Hooked::new(
+            QuantizedOverstep { q, c: 9.51 },
+            move |base: &ResolutionBase<1>, _: usize| {
+                let out = probe_along_gn(&mut QuantizedOverstep { q, c: 9.51 }, base)
+                    .expect("a quantized cost evaluates everywhere");
+                *record.borrow_mut() = Some((out, base.p_base, base.p_trial, base.cost));
+                None
+            },
+        );
+        solve_system(&mut p, [0.5], &config()).unwrap();
+        assert_eq!(p.asks.len(), 1);
+        let (out, _p_base, _p_trial, _f_b) = seen.borrow().expect("asked");
+        assert!(
+            matches!(
+                out,
+                ResolutionOutcome::Measured(_) | ResolutionOutcome::SlopeUnresolved(_)
+            ),
+            "C = 9.51, x0 = 0.5: {out:?}"
+        );
+    }
+
+    /// A rejection that is the base's last trial still asks, and its verdict
+    /// replaces the stop it reached: a noise floor ends `CostNoiseFloor`
+    /// (with the inner budget at one trial; and with \\(\mu\\) at
+    /// `mu_max`, so the rejection's rise passes it), a step defect ends
+    /// `DampingExhausted` at the risen \\(\mu\\), and a resolvable verdict
+    /// leaves `InnerTrialsExhausted`, with the record attached.
+    #[test]
+    fn last_trial_rejection_asks() {
+        let mut cfg = config();
+        cfg.gtol = 0.0;
+        cfg.qtol = 0.0;
+        cfg.xtol = 0.0;
+        cfg.ftol = 0.0;
+        cfg.max_iterations = 200;
+        let prior = n3_prior();
+        let noisy = || NoisyLinear {
+            seed: 7,
+            sigma: N3_SIGMA,
+            hook: true,
+        };
+        let floor_stop = |cfg: &LMConfig, what: &str| {
+            let sol = solve(&mut noisy(), [0.0, 0.0], cfg, Some(&prior)).unwrap();
+            assert_eq!(sol.reason, TerminationReason::CostNoiseFloor, "{what}");
+            assert!(sol.converged, "{what}");
+            let rec = sol.resolution.expect("the stop records its resolution");
+            assert!(
+                matches!(rec.verdict, ResolutionVerdict::NoiseFloor { .. }),
+                "{what}: {rec:?}"
+            );
+        };
+        // (a) Inner budget one: every rejection is its base's last trial.
+        let mut one = cfg.clone();
+        one.max_inner_trials = 1;
+        floor_stop(&one, "inner budget 1");
+        // (b) mu at mu_max: mu_0 <= tau = mu_max, and every rise passes it.
+        let mut capped = cfg.clone();
+        capped.tau = 1e-12;
+        capped.mu_max = 1e-12;
+        floor_stop(&capped, "mu at mu_max");
+
+        // (c) Inner budget one at the overshoot base: a step defect, then a
+        // resolvable answer.
+        let mut one = config();
+        one.max_inner_trials = 1;
+        let run = |answer: fn(&ResolutionBase<1>) -> CostResolution| {
+            let mut p = Hooked::new(
+                Tracked::new(overshoot_rational as fn(&[f64; 1]) -> Resid1),
+                move |base: &ResolutionBase<1>, _: usize| Some(answer(base)),
+            );
+            let sol = solve(&mut p, [6.5], &one, None).unwrap();
+            assert_eq!(p.asks.len(), 1, "{:?}", p.asks);
+            sol
+        };
+        let sol = run(|base| {
+            let b = config().min_relative_decrease;
+            res(0.5 * ((1.0 - b) * base.p_trial), 0.0)
+        });
+        let TerminationReason::DampingExhausted { mu } = sol.reason else {
+            panic!("{:?}", sol.reason)
+        };
+        assert_eq!(mu.to_bits(), sol.mu_final.to_bits());
+        let rec = sol.resolution.expect("the stop records its resolution");
+        assert_eq!(rec.verdict, ResolutionVerdict::StepDefect);
+        let sol = run(|_| res(0.0, 0.0));
+        assert!(
+            matches!(sol.reason, TerminationReason::InnerTrialsExhausted { .. }),
+            "{:?}",
+            sol.reason
+        );
+        let rec = sol.resolution.expect("the stop keeps the record");
+        assert_eq!(rec.verdict, ResolutionVerdict::Resolvable);
+    }
+
+    /// Under `square_root_solve = true` on a stiff problem whose squared
+    /// normal matrix `J^T J` loses positive-definiteness (condition number
+    /// `kappa(J) ~ 1e8`, `kappa(J^T J) ~ 1e16`), `ask_resolution` solves the
+    /// undamped step with `QrAccumulator` rather than Cholesky and stops at
+    /// `CostNoiseFloor`.
+    #[test]
+    fn cost_resolution_uses_qr_when_square_root_solve_is_enabled() {
+        struct StiffNoisy {
+            sigma: f64,
+            asks: usize,
+        }
+        impl StiffNoisy {
+            fn clean(x: &[f64; 2]) -> (Vec<f64>, Vec<[f64; 2]>) {
+                // Row 1: x0 + x1 - 2 = 0 (weight 1e8)
+                // Row 2: x0 - x1 = 0     (weight 1)
+                // Row 3: constant 1.0 baseline so noisy cost stays > 0.
+                // Solution: x* = [1, 1], kappa(J) = 1e8, kappa(J^T J) = 1e16.
+                let r = vec![1e8 * (x[0] + x[1] - 2.0), x[0] - x[1], 1.0];
+                let j = vec![[1e8, 1e8], [1.0, -1.0], [0.0, 0.0]];
+                (r, j)
+            }
+        }
+        impl CostProblem<2> for StiffNoisy {
+            type Error = TestError;
+            fn evaluate_cost(&mut self, x: &[f64; 2]) -> Result<f64, TestError> {
+                let (r, _) = Self::clean(x);
+                let base: f64 = r.iter().map(|v| v * v).sum();
+                Ok(base + self.sigma * seeded_normal(41, x))
+            }
+            fn cost_resolution(
+                &mut self,
+                base: &ResolutionBase<2>,
+            ) -> Result<Option<CostResolution>, TestError> {
+                self.asks += 1;
+                measured_resolution(self, base)
+            }
+        }
+        impl ResidualProblem<2> for StiffNoisy {
+            fn evaluate(&mut self, x: &[f64; 2]) -> Result<NLLSEvaluation<2>, TestError> {
+                let (residuals, jacobian) = Self::clean(x);
+                let base: f64 = residuals.iter().map(|v| v * v).sum();
+                let cost = base + self.sigma * seeded_normal(41, x);
+                Ok(NLLSEvaluation {
+                    residuals,
+                    jacobian,
+                    cost,
+                })
+            }
+        }
+        // Verify the squared normal matrix J^T J is singular in f64 Cholesky
+        // at mu = 0 (proving Cholesky ask_resolution would fail here while QR
+        // succeeds!).
+        let mut cfg = config();
+        cfg.square_root_solve = true;
+        cfg.tau = 1e-16;
+        cfg.gtol = 0.0;
+        cfg.qtol = 0.0;
+        cfg.xtol = 0.0;
+        cfg.ftol = 0.0;
+        cfg.max_iterations = 50;
+        let mut p = StiffNoisy {
+            sigma: 1e-6,
+            asks: 0,
+        };
+        let sol = solve(&mut p, [1.0 + 1e-4, 1.0 - 1e-4], &cfg, None).unwrap();
+        assert!(p.asks >= 1, "QR ask_resolution must fire on stiff system");
+        assert!(sol.converged, "{:?}", sol.reason);
+        assert_eq!(sol.reason, TerminationReason::CostNoiseFloor);
+        assert!((sol.x[0] - 1.0).abs() < 1e-2 && (sol.x[1] - 1.0).abs() < 1e-2);
+    }
+
+    /// A clamped trial with a tiny predicted decrease must NOT fire a
+    /// premature `StepDefect` stop when a subsequent more-damped trial lands
+    /// inside the constraint box with a resolvable decrease.
+    #[test]
+    fn clamped_trial_does_not_fire_premature_step_defect() {
+        // A = [[100, 99], [99, 100]], g = [100, 99] -> h_gn = [1, 0],
+        // p_base = 100. Clamping h_0 to 1e-4 when h_0 > 0.5 shrinks trial 1's
+        // pred to ~0.02 (below 2*eps = 1.0), while the next more-damped trial
+        // has h_0 <= 0.5 (unclamped, pred >> 1.0) and is accepted!
+        struct ClampedValley {
+            asks: usize,
+        }
+        impl CostProblem<2> for ClampedValley {
+            type Error = TestError;
+            fn evaluate_cost(&mut self, x: &[f64; 2]) -> Result<f64, TestError> {
+                let dx0 = x[0] - 1.0;
+                let dx1 = x[1];
+                let q = 100.0 * dx0 * dx0 + 198.0 * dx0 * dx1 + 100.0 * dx1 * dx1;
+                // Clamped 1e-4 steps land at x[0] < 0.05 and are rejected;
+                // once damping brings delta[0] <= 0.8, the unclamped step
+                // lands past 0.05 and is accepted.
+                if x[0] < 0.05 { Ok(1000.0) } else { Ok(q) }
+            }
+            fn constrain_step(&mut self, _x: &[f64; 2], delta: &mut [f64; 2]) {
+                if delta[0] > 0.8 {
+                    delta[0] = 1e-4;
+                    delta[1] = 0.0;
+                }
+            }
+            fn cost_resolution(
+                &mut self,
+                _base: &ResolutionBase<2>,
+            ) -> Result<Option<CostResolution>, TestError> {
+                self.asks += 1;
+                // 2*eps = 1.0: resolves p_base = 100 and unclamped pred,
+                // but would flag clamped pred ~0.02 as StepDefect if ungated!
+                Ok(Some(res(0.5, 0.0)))
+            }
+        }
+        impl SystemProblem<2> for ClampedValley {
+            fn evaluate_system(&mut self, x: &[f64; 2]) -> Result<SystemEvaluation<2>, TestError> {
+                let dx0 = x[0] - 1.0;
+                let dx1 = x[1];
+                let cost = 100.0 * dx0 * dx0 + 198.0 * dx0 * dx1 + 100.0 * dx1 * dx1;
+                let normal = [[100.0, 99.0], [99.0, 100.0]];
+                let rhs = [-(100.0 * dx0 + 99.0 * dx1), -(99.0 * dx0 + 100.0 * dx1)];
+                Ok(SystemEvaluation { cost, normal, rhs })
+            }
+        }
+        let mut cfg = config();
+        cfg.tau = 1e-3;
+        let mut p = ClampedValley { asks: 0 };
+        let sol = solve_system(&mut p, [0.0, 0.0], &cfg).unwrap();
+        assert_eq!(p.asks, 1, "must ask on the first rejection");
+        assert!(
+            sol.converged,
+            "clamped trial must not abort with premature StepDefect: {:?}",
+            sol.reason
+        );
+    }
+
+    /// When `refresh_model` re-assembles the system at the same base `x`,
+    /// both `resolution_asked` and `held_resolution` reset so a subsequent
+    /// rejection asks fresh on the refreshed model.
+    #[test]
+    fn refresh_model_then_reject_asks_on_refreshed_model() {
+        struct RefreshThenReject {
+            asks: usize,
+            refreshes: usize,
+        }
+        impl CostProblem<1> for RefreshThenReject {
+            type Error = TestError;
+            fn evaluate_cost(&mut self, x: &[f64; 1]) -> Result<f64, TestError> {
+                if self.refreshes == 0 {
+                    let r = x[0] - 1.0;
+                    Ok(r * r)
+                } else {
+                    Ok(100.0)
+                }
+            }
+            fn refresh_model(&mut self, _x: &[f64; 1]) -> bool {
+                if self.refreshes == 0 {
+                    self.refreshes += 1;
+                    true
+                } else {
+                    false
+                }
+            }
+            fn cost_resolution(
+                &mut self,
+                _base: &ResolutionBase<1>,
+            ) -> Result<Option<CostResolution>, TestError> {
+                self.asks += 1;
+                Ok(Some(res(1e6, 0.0)))
+            }
+        }
+        impl ResidualProblem<1> for RefreshThenReject {
+            fn evaluate(&mut self, x: &[f64; 1]) -> Result<NLLSEvaluation<1>, TestError> {
+                let r = x[0] - 1.0;
+                Ok(NLLSEvaluation {
+                    residuals: vec![r],
+                    jacobian: vec![[1.0]],
+                    cost: r * r,
+                })
+            }
+        }
+        let mut cfg = config();
+        cfg.gtol = 0.0;
+        cfg.qtol = 0.0;
+        cfg.xtol = 0.0;
+        cfg.ftol = 0.0;
+        cfg.max_iterations = 10;
+        let mut p = RefreshThenReject {
+            asks: 0,
+            refreshes: 0,
+        };
+        let sol = solve(&mut p, [3.0], &cfg, None).unwrap();
+        assert_eq!(sol.n_model_refreshes, 1);
+        assert_eq!(p.asks, 1);
+        assert_eq!(sol.reason, TerminationReason::CostNoiseFloor);
+    }
+
+    /// When the undamped normal matrix `A` is singular at a rejecting base
+    /// (while damped `A + mu D^2` is invertible), `ask_resolution` skips the
+    /// hook cleanly without panicking or fabricating `h_gn`.
+    #[test]
+    fn singular_undamped_normal_matrix_skips_resolution_ask_cleanly() {
+        struct RankOneReject {
+            asks: usize,
+        }
+        impl CostProblem<2> for RankOneReject {
+            type Error = TestError;
+            fn evaluate_cost(&mut self, _x: &[f64; 2]) -> Result<f64, TestError> {
+                Ok(10.0)
+            }
+            fn cost_resolution(
+                &mut self,
+                _base: &ResolutionBase<2>,
+            ) -> Result<Option<CostResolution>, TestError> {
+                self.asks += 1;
+                Ok(Some(res(1e6, 0.0)))
+            }
+        }
+        impl ResidualProblem<2> for RankOneReject {
+            fn evaluate(&mut self, _x: &[f64; 2]) -> Result<NLLSEvaluation<2>, TestError> {
+                // Rank-1 Jacobian: J = [[1, 1]], A = [[1, 1], [1, 1]] is
+                // singular at mu = 0, invertible for mu > 0.
+                Ok(NLLSEvaluation {
+                    residuals: vec![1.0],
+                    jacobian: vec![[1.0, 1.0]],
+                    cost: 1.0,
+                })
+            }
+        }
+        let mut cfg = config();
+        cfg.gtol = 0.0;
+        cfg.qtol = 0.0;
+        cfg.xtol = 0.0;
+        cfg.ftol = 0.0;
+        let mut p = RankOneReject { asks: 0 };
+        let sol = solve(&mut p, [0.0, 0.0], &cfg, None).unwrap();
+        assert_eq!(p.asks, 0, "singular undamped A must not invoke the hook");
+        assert!(sol.resolution.is_none());
+        assert!(matches!(
+            sol.reason,
+            TerminationReason::DampingExhausted { .. }
+        ));
+    }
+
+    /// On the square-root (QR) path, a rank-deficient Jacobian whose
+    /// trailing `R[k][k]` is floating-point rounding dust (`~1e-16 * r_max`)
+    /// is treated as singular by `ask_resolution` (matching `NOLAN_REL_TOL`),
+    /// rather than producing a huge garbage `h_gn` and asking the hook.
+    #[test]
+    fn singular_qr_with_rounding_dust_skips_resolution_ask_cleanly() {
+        struct RoundingDustRankOne {
+            asks: usize,
+        }
+        impl CostProblem<2> for RoundingDustRankOne {
+            type Error = TestError;
+            fn evaluate_cost(&mut self, _x: &[f64; 2]) -> Result<f64, TestError> {
+                Ok(100.0)
+            }
+            fn cost_resolution(
+                &mut self,
+                _base: &ResolutionBase<2>,
+            ) -> Result<Option<CostResolution>, TestError> {
+                self.asks += 1;
+                Ok(Some(res(1e6, 0.0)))
+            }
+        }
+        impl ResidualProblem<2> for RoundingDustRankOne {
+            fn evaluate(&mut self, _x: &[f64; 2]) -> Result<NLLSEvaluation<2>, TestError> {
+                // Exact rank-1 matrix [[1, 1/3], [3, 1]] where IEEE-754
+                // rounding leaves R[1][1] ~ 1e-16 != 0 after Givens rotations.
+                Ok(NLLSEvaluation {
+                    residuals: vec![-1.0, -2.0],
+                    jacobian: vec![[1.0, 1.0 / 3.0], [3.0, 1.0]],
+                    cost: 5.0,
+                })
+            }
+        }
+        let mut cfg = config();
+        cfg.square_root_solve = true;
+        cfg.gtol = 0.0;
+        cfg.qtol = 0.0;
+        cfg.xtol = 0.0;
+        cfg.ftol = 0.0;
+        let mut p = RoundingDustRankOne { asks: 0 };
+        let sol = solve(&mut p, [0.0, 0.0], &cfg, None).unwrap();
+        assert_eq!(
+            p.asks, 0,
+            "near-singular QR R diagonal below NOLAN_REL_TOL must not invoke the hook"
+        );
+        assert!(sol.resolution.is_none());
+    }
+
+    /// When trial 1 is skipped because an ill-conditioned Cholesky solve
+    /// yields `p_trial > p_base` beyond `TRIAL_EXCESS_ULPS`, `resolution_asked`
+    /// stays false so a better-conditioned later trial at the same base still
+    /// asks and stops at `CostNoiseFloor`.
+    #[test]
+    fn trial_above_base_does_not_latch_resolution_asked() {
+        // Construct an ill-conditioned 2x2 normal matrix A where floating-point
+        // cancellation in undamped Cholesky causes the initial lightly damped
+        // trial's `pred_gn` to exceed `p_base` by > TRIAL_EXCESS_ULPS (firing
+        // `AskOutcome::TrialSkipped`), while a later more-damped trial has
+        // `p_trial <= p_base` and asks.
+        let eps = 1e-11_f64;
+        let normal = [[1.0, 1.0 - eps], [1.0 - eps, 1.0]];
+        let rhs = [1.0, -1.0];
+        let d = [1.0, 1.0];
+        let h_gn = solve_damped(&normal, &rhs, &d, 1.0, 0.0).expect("undamped solve succeeds");
+        let p_base = predicted_reduction(&h_gn, &normal, &rhs);
+        let mut trigger_tau = None;
+        for exp in -16..=-6 {
+            let tau = 10.0_f64.powi(exp);
+            if let Some(h_d) = solve_damped(&normal, &rhs, &d, 1.0, tau) {
+                let p_d = predicted_reduction(&h_d, &normal, &rhs);
+                if crate::optimization::resolution::trial_above_base(10.0, p_base, p_d) {
+                    trigger_tau = Some(tau);
+                    break;
+                }
+            }
+        }
+        let tau = trigger_tau
+            .expect("must find a damping where ill-conditioned p_trial > p_base + 4 ULPs");
+
+        struct IllConditionedTrialSkip {
+            normal: [[f64; 2]; 2],
+            rhs: [f64; 2],
+            asks: usize,
+        }
+        impl CostProblem<2> for IllConditionedTrialSkip {
+            type Error = TestError;
+            fn evaluate_cost(&mut self, _x: &[f64; 2]) -> Result<f64, TestError> {
+                Ok(100.0)
+            }
+            fn cost_resolution(
+                &mut self,
+                base: &ResolutionBase<2>,
+            ) -> Result<Option<CostResolution>, TestError> {
+                self.asks += 1;
+                Ok(Some(res(base.p_base, 0.0)))
+            }
+        }
+        impl SystemProblem<2> for IllConditionedTrialSkip {
+            fn evaluate_system(&mut self, _x: &[f64; 2]) -> Result<SystemEvaluation<2>, TestError> {
+                Ok(SystemEvaluation {
+                    cost: 10.0,
+                    normal: self.normal,
+                    rhs: self.rhs,
+                })
+            }
+        }
+        let mut cfg = config();
+        cfg.gtol = 0.0;
+        cfg.qtol = 0.0;
+        cfg.xtol = 0.0;
+        cfg.ftol = 0.0;
+        cfg.tau = tau;
+        let mut p = IllConditionedTrialSkip {
+            normal,
+            rhs,
+            asks: 0,
+        };
+        let sol = solve_system(&mut p, [0.0, 0.0], &cfg).unwrap();
+        assert!(
+            sol.n_rejected_trials >= 2,
+            "trial 1 must have been skipped before a later trial asked (rejected = {})",
+            sol.n_rejected_trials
+        );
+        assert_eq!(
+            p.asks, 1,
+            "later trial at the same base must still ask after TrialSkipped"
+        );
+        assert_eq!(sol.reason, TerminationReason::CostNoiseFloor);
+    }
+
+    /// A clamped trial whose ask produces a suppressed `StepDefect` must not
+    /// attach a phantom `StepDefect` record when the solve stops on
+    /// `InnerTrialsExhausted`, and a later clamped trial at the same base must
+    /// not overwrite an earlier unclamped `Resolvable` verdict.
+    #[test]
+    fn clamped_step_defect_does_not_leak_into_solution_resolution() {
+        // Case A: single clamped trial (max_inner_trials = 1) with StepDefect
+        // at the ask -> stops InnerTrialsExhausted with `resolution == None`.
+        struct ClampedAskExhausted {
+            asks: usize,
+        }
+        impl CostProblem<2> for ClampedAskExhausted {
+            type Error = TestError;
+            fn evaluate_cost(&mut self, _x: &[f64; 2]) -> Result<f64, TestError> {
+                Ok(1000.0)
+            }
+            fn constrain_step(&mut self, _x: &[f64; 2], h: &mut [f64; 2]) {
+                h[0] = h[0].clamp(-1e-6, 1e-6);
+                h[1] = h[1].clamp(-1e-6, 1e-6);
+            }
+            fn cost_resolution(
+                &mut self,
+                base: &ResolutionBase<2>,
+            ) -> Result<Option<CostResolution>, TestError> {
+                self.asks += 1;
+                // Between p_trial and p_base so verdict is StepDefect.
+                assert!(base.p_trial < 1e-2 * base.p_base);
+                Ok(Some(res(1e-3 * base.p_base, 0.0)))
+            }
+        }
+        impl SystemProblem<2> for ClampedAskExhausted {
+            fn evaluate_system(&mut self, _x: &[f64; 2]) -> Result<SystemEvaluation<2>, TestError> {
+                Ok(SystemEvaluation {
+                    cost: 100.0,
+                    normal: [[100.0, 99.0], [99.0, 100.0]],
+                    rhs: [100.0, 99.0],
+                })
+            }
+        }
+        let mut cfg = config();
+        cfg.gtol = 0.0;
+        cfg.qtol = 0.0;
+        cfg.xtol = 0.0;
+        cfg.ftol = 0.0;
+        cfg.tau = 1e-3;
+        cfg.max_inner_trials = 1;
+        let mut p = ClampedAskExhausted { asks: 0 };
+        let sol = solve_system(&mut p, [0.0, 0.0], &cfg).unwrap();
+        assert_eq!(p.asks, 1);
+        assert!(matches!(
+            sol.reason,
+            TerminationReason::InnerTrialsExhausted { .. }
+        ));
+        assert!(
+            sol.resolution.is_none(),
+            "suppressed clamped StepDefect must not appear on InnerTrialsExhausted: {:?}",
+            sol.resolution
+        );
+
+        // Case B: trial 1 unclamped -> Resolvable; trial 2 clamped -> would be
+        // StepDefect if judged; max_inner_trials = 2 -> stops
+        // InnerTrialsExhausted with verdict still Resolvable.
+        struct UnclampedThenClamped {
+            asks: usize,
+            calls: usize,
+        }
+        impl CostProblem<2> for UnclampedThenClamped {
+            type Error = TestError;
+            fn evaluate_cost(&mut self, _x: &[f64; 2]) -> Result<f64, TestError> {
+                Ok(1000.0)
+            }
+            fn constrain_step(&mut self, _x: &[f64; 2], h: &mut [f64; 2]) {
+                self.calls += 1;
+                if self.calls >= 2 {
+                    // Shrink h on trial 2 so it is clamped and its pred_gn is
+                    // below epsilon while trial 1 was unclamped and Resolvable.
+                    h[0] *= 1e-6;
+                    h[1] *= 1e-6;
+                }
+            }
+            fn cost_resolution(
+                &mut self,
+                base: &ResolutionBase<2>,
+            ) -> Result<Option<CostResolution>, TestError> {
+                self.asks += 1;
+                // Resolvable on trial 1 (p_trial ~ p_base), StepDefect if
+                // trial 2's tiny clamped step were judged.
+                Ok(Some(res(1e-3 * base.p_trial, 0.0)))
+            }
+        }
+        impl SystemProblem<2> for UnclampedThenClamped {
+            fn evaluate_system(&mut self, _x: &[f64; 2]) -> Result<SystemEvaluation<2>, TestError> {
+                Ok(SystemEvaluation {
+                    cost: 100.0,
+                    normal: [[1.0, 0.0], [0.0, 1.0]],
+                    rhs: [10.0, 0.0],
+                })
+            }
+        }
+        let mut cfg = config();
+        cfg.gtol = 0.0;
+        cfg.qtol = 0.0;
+        cfg.xtol = 0.0;
+        cfg.ftol = 0.0;
+        cfg.tau = 1e-3;
+        cfg.max_inner_trials = 2;
+        let mut p = UnclampedThenClamped { asks: 0, calls: 0 };
+        let sol = solve_system(&mut p, [0.0, 0.0], &cfg).unwrap();
+        assert_eq!(p.asks, 1);
+        assert!(matches!(
+            sol.reason,
+            TerminationReason::InnerTrialsExhausted { .. }
+        ));
+        let rec = sol
+            .resolution
+            .expect("earlier unclamped Resolvable verdict must be preserved");
+        assert_eq!(
+            rec.verdict,
+            ResolutionVerdict::Resolvable,
+            "later clamped trial must not overwrite earlier Resolvable with StepDefect"
+        );
     }
 }
