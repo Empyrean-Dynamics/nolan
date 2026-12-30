@@ -533,6 +533,230 @@ pub trait SystemProblem<const N: usize>: CostProblem<N> {
     fn evaluate_system(&mut self, x: &[f64; N]) -> Result<SystemEvaluation<N>, Self::Error>;
 }
 
+// ── Cost resolution ─────────────────────────────────────────────────
+
+/// A cost's measured numerical resolution at one base point.
+///
+/// Returned by a problem from `CostProblem::cost_resolution`, or built by
+/// a caller's own loop for [`resolution_verdict`]. Both fields are in the
+/// units of the cost \\(\Phi\\) (\\(\chi^2\\) for a weighted least-squares
+/// fit) and must be finite and \\(\ge 0\\).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CostResolution {
+    /// \\(\varepsilon\\): the largest deviation of an evaluated cost from
+    /// its smooth model that the measurement saw. Two cost evaluations are
+    /// taken as ordered only when they differ by more than
+    /// \\(2\varepsilon\\).
+    pub epsilon: f64,
+    /// \\(s_e\\): an upper bound on \\(\lVert\mathbf{e}\rVert^2\\), the
+    /// squared norm of the noise \\(\mathbf{e}\\) in the pre-weighted
+    /// residuals. The noise moves the Gauss-Newton minimizer by
+    /// \\(A^{-1}J^\top\mathbf{e}\\), whose squared \\(A\\)-norm is
+    /// \\(\mathbf{e}^\top J A^{-1} J^\top \mathbf{e} \le
+    /// \lVert\mathbf{e}\rVert^2\\) for \\(A \succeq J^\top J\\), so
+    /// \\(\sqrt{s_e}\\) bounds that displacement in the base's metric. Zero
+    /// only when the residuals themselves carry no noise.
+    pub s_e: f64,
+}
+
+/// What [`resolution_verdict`] found.
+///
+/// Exhaustive on purpose: a caller acting on the verdict must handle every
+/// case, and a new case would change what a solve may conclude.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum ResolutionVerdict {
+    /// The next trial's predicted decrease is resolvable: let it fly.
+    Resolvable,
+    /// The base's own undamped predicted decrease is at or below the cost's
+    /// resolution, so the base is as converged as the cost can show. The
+    /// driver ends the solve there with
+    /// [`TerminationReason::CostTolerance`].
+    NoiseFloor {
+        /// \\(\beta = (\sqrt{p_{\text{base}}} + \sqrt{s_e})^2\\), a
+        /// first-order bound on the squared \\(A\\)-norm distance from the
+        /// base \\(\mathbf{x}_B\\) to the minimizer \\(\mathbf{x}^*\\) the
+        /// cost can no longer resolve: \\(\sqrt{p_{\text{base}}} =
+        /// \lVert\mathbf{h}_{\text{GN}}\rVert_A\\) and \\(\sqrt{s_e}\\)
+        /// bounds the noise's displacement of the minimizer. For every
+        /// linear functional \\(\mathbf{c}\\) of the parameters, the triangle
+        /// inequality and Cauchy-Schwarz in the \\(A\\)-norm give
+        /// \\[
+        ///   |\mathbf{c}^\top(\mathbf{x}_B - \mathbf{x}^*)| \le
+        ///   \sqrt{\beta}\,\sigma_c, \qquad
+        ///   \sigma_c^2 = \mathbf{c}^\top A^{-1}\mathbf{c}.
+        /// \\]
+        beta: f64,
+    },
+    /// The base still promises a resolvable decrease, but the damped trial
+    /// about to fly does not: damping has shrunk the step below what the
+    /// cost can resolve before any trial realised the base's decrease. Not
+    /// a convergence, since a resolvable gain that no step takes means the
+    /// base is not stationary. The driver ends the solve at the base with
+    /// [`TerminationReason::DampingExhausted`].
+    StepDefect,
+}
+
+/// An input [`resolution_verdict`] refuses. Each carries the offending
+/// value.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum ResolutionInputError {
+    /// \\(p_{\text{base}}\\) was NaN, infinite or negative.
+    BaseDecrease {
+        /// Offending value.
+        value: f64,
+    },
+    /// \\(p_{\text{next}}\\) was NaN, infinite or negative.
+    NextDecrease {
+        /// Offending value.
+        value: f64,
+    },
+    /// The acceptance bar \\(b\\)
+    /// ([`min_relative_decrease`](LMConfig::min_relative_decrease)) was
+    /// NaN, infinite, negative, or not below 1. At \\(b \ge 1\\) the margin
+    /// \\(1 - b\\) is not positive and every base would read as a noise
+    /// floor.
+    MinRelativeDecrease {
+        /// Offending value.
+        value: f64,
+    },
+    /// [`CostResolution::epsilon`] was NaN, infinite or negative.
+    Epsilon {
+        /// Offending value.
+        value: f64,
+    },
+    /// [`CostResolution::s_e`], the residual noise norm, was NaN, infinite
+    /// or negative.
+    NoiseNorm {
+        /// Offending value.
+        value: f64,
+    },
+}
+
+impl std::fmt::Display for ResolutionInputError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::BaseDecrease { value } => write!(
+                f,
+                "base predicted decrease p_base = {value} is not a finite non-negative number"
+            ),
+            Self::NextDecrease { value } => write!(
+                f,
+                "next predicted decrease p_next = {value} is not a finite non-negative number"
+            ),
+            Self::MinRelativeDecrease { value } => {
+                write!(
+                    f,
+                    "acceptance bar min_relative_decrease = {value} is not a finite number \
+                     in [0, 1)"
+                )
+            }
+            Self::Epsilon { value } => write!(
+                f,
+                "cost resolution epsilon = {value} is not a finite non-negative number"
+            ),
+            Self::NoiseNorm { value } => write!(
+                f,
+                "residual noise bound s_e = {value} is not a finite non-negative number"
+            ),
+        }
+    }
+}
+
+impl std::error::Error for ResolutionInputError {}
+
+/// Whether a least-squares solve can still resolve the cost decrease it is
+/// reaching for, given the cost's measured resolution.
+///
+/// A trial is accepted only when its measured decrease exceeds \\(b\\)
+/// times its predicted decrease \\(p\\) (\\(b\\) =
+/// [`min_relative_decrease`](LMConfig::min_relative_decrease)). Two cost
+/// evaluations are uncertain by up to \\(2\varepsilon\\) between them, so a
+/// decrease of \\(p\\) realised in full can still be measured as
+/// \\(p - 2\varepsilon\\); once \\((1 - b)\,p \le 2\varepsilon\\) that falls
+/// at or below the acceptance bar and the test decides on noise. This is
+/// MINPACK's relative-cost stop (`ftol`; Moré, Garbow & Hillstrom 1980) with
+/// the threshold measured instead of chosen.
+///
+/// The verdict, tested in this order:
+///
+/// 1. [`NoiseFloor`](ResolutionVerdict::NoiseFloor) if
+///    \\((1 - b)\,p_{\text{base}} \le 2\varepsilon\\), with
+///    \\(\beta = (\sqrt{p_{\text{base}}} + \sqrt{s_e})^2\\): even the
+///    undamped Gauss-Newton step at the base promises nothing the cost can
+///    resolve.
+/// 2. [`StepDefect`](ResolutionVerdict::StepDefect) if
+///    \\((1 - b)\,p_{\text{next}} \le 2\varepsilon\\): the base's decrease
+///    is resolvable, the damped trial's is not.
+/// 3. [`Resolvable`](ResolutionVerdict::Resolvable) otherwise.
+///
+/// The order matters: when both hold, the base is at its noise floor and
+/// the trial's smallness says nothing more.
+///
+/// # Arguments
+///
+/// * `p_base`: the predicted decrease of the undamped Gauss-Newton step at
+///   the base, \\(2\mathbf{h}^\top\mathbf{g} - \mathbf{h}^\top A\,\mathbf{h}\\)
+///   at \\(\mathbf{h} = A^{-1}\mathbf{g}\\) (equal to
+///   \\(\mathbf{h}^\top A\,\mathbf{h}\\) there).
+/// * `p_next`: the predicted decrease of the damped trial about to fly.
+/// * `bar`: \\(b\\), in \\([0, 1)\\).
+/// * `resolution`: \\(\varepsilon\\) and \\(s_e\\) measured at the same base.
+///
+/// All in the units of the cost. Pure: no state, no allocation.
+///
+/// # Errors
+///
+/// A NaN, infinite or negative input, or a bar not below 1, is refused with
+/// the [`ResolutionInputError`] naming it (the first in argument order).
+pub fn resolution_verdict(
+    p_base: f64,
+    p_next: f64,
+    bar: f64,
+    resolution: &CostResolution,
+) -> Result<ResolutionVerdict, ResolutionInputError> {
+    if !finite_non_negative(p_base) {
+        return Err(ResolutionInputError::BaseDecrease { value: p_base });
+    }
+    if !finite_non_negative(p_next) {
+        return Err(ResolutionInputError::NextDecrease { value: p_next });
+    }
+    validate_resolution(bar, resolution)?;
+    let margin = 1.0 - bar;
+    let floor = 2.0 * resolution.epsilon;
+    if margin * p_base <= floor {
+        let root = p_base.sqrt() + resolution.s_e.sqrt();
+        return Ok(ResolutionVerdict::NoiseFloor { beta: root * root });
+    }
+    if margin * p_next <= floor {
+        return Ok(ResolutionVerdict::StepDefect);
+    }
+    Ok(ResolutionVerdict::Resolvable)
+}
+
+#[inline]
+fn finite_non_negative(v: f64) -> bool {
+    v.is_finite() && v >= 0.0
+}
+
+/// The checks on a resolution and its bar, made by [`resolution_verdict`]
+/// (and so by the driver on receipt, where it judges every answer at once).
+fn validate_resolution(bar: f64, resolution: &CostResolution) -> Result<(), ResolutionInputError> {
+    if !(finite_non_negative(bar) && bar < 1.0) {
+        return Err(ResolutionInputError::MinRelativeDecrease { value: bar });
+    }
+    if !finite_non_negative(resolution.epsilon) {
+        return Err(ResolutionInputError::Epsilon {
+            value: resolution.epsilon,
+        });
+    }
+    if !finite_non_negative(resolution.s_e) {
+        return Err(ResolutionInputError::NoiseNorm {
+            value: resolution.s_e,
+        });
+    }
+    Ok(())
+}
+
 // ── Output ──────────────────────────────────────────────────────────
 
 /// Why the solver stopped.
@@ -6138,4 +6362,142 @@ mod tests {
     const GOLDEN_ITERATIONS: usize = 10;
     const GOLDEN_COST_EVALS: usize = 14;
     const GOLDEN_REJECTED: usize = 5;
+
+    // ── Cost resolution ──
+
+    fn res(epsilon: f64, s_e: f64) -> CostResolution {
+        CostResolution { epsilon, s_e }
+    }
+
+    /// N1: the verdict table, in its order.
+    #[test]
+    fn n1_resolution_verdict_table_and_order() {
+        use ResolutionVerdict::*;
+        // NoiseFloor, with beta = (sqrt p_base + sqrt s_e)^2 = (1 + 2)^2.
+        assert_eq!(
+            resolution_verdict(1.0, 0.5, 0.0, &res(1.0, 4.0)),
+            Ok(NoiseFloor { beta: 9.0 })
+        );
+        // s_e = 0: beta = p_base (0.25 = 0.5^2 exactly).
+        assert_eq!(
+            resolution_verdict(0.25, 0.0, 0.0, &res(1.0, 0.0)),
+            Ok(NoiseFloor { beta: 0.25 })
+        );
+        // Base resolvable, trial not: StepDefect.
+        assert_eq!(
+            resolution_verdict(10.0, 1.0, 0.0, &res(1.0, 0.0)),
+            Ok(StepDefect)
+        );
+        // Both resolvable.
+        assert_eq!(
+            resolution_verdict(10.0, 5.0, 0.0, &res(1.0, 0.0)),
+            Ok(Resolvable)
+        );
+        // ORDER: when both conditions hold the base is at its floor and the
+        // verdict is NoiseFloor, never StepDefect.
+        assert_eq!(
+            resolution_verdict(1.0, 1.0, 0.0, &res(1.0, 0.0)),
+            Ok(NoiseFloor { beta: 1.0 })
+        );
+        // A zero resolution leaves only an exactly-zero prediction
+        // unresolvable.
+        assert_eq!(
+            resolution_verdict(0.0, 0.0, 1e-4, &res(0.0, 0.0)),
+            Ok(NoiseFloor { beta: 0.0 })
+        );
+        assert_eq!(
+            resolution_verdict(1e-300, 0.0, 1e-4, &res(0.0, 0.0)),
+            Ok(StepDefect)
+        );
+        assert_eq!(
+            resolution_verdict(1e-300, 1e-300, 1e-4, &res(0.0, 0.0)),
+            Ok(Resolvable)
+        );
+    }
+
+    /// N1: both boundaries sit exactly at \\((1 - b)\,p = 2\varepsilon\\),
+    /// inclusive, and the margin \\(1 - b\\) is part of the test. With
+    /// \\(b = 1/2\\), \\(\varepsilon = 1\\) every product is exact in binary,
+    /// so the boundary is \\(p = 4\\) to the bit.
+    #[test]
+    fn n1_resolution_verdict_boundaries_sit_exactly_at_two_epsilon() {
+        use ResolutionVerdict::*;
+        let up = |v: f64| f64::from_bits(v.to_bits() + 1);
+        let r = res(1.0, 0.0);
+        // Base boundary: at p_base = 4 a noise floor, one ulp above not.
+        assert_eq!(
+            resolution_verdict(4.0, 0.0, 0.5, &r),
+            Ok(NoiseFloor { beta: 4.0 })
+        );
+        assert_eq!(
+            resolution_verdict(up(4.0), up(4.0), 0.5, &r),
+            Ok(Resolvable)
+        );
+        // Next boundary under a resolvable base: at p_next = 4 a step
+        // defect, one ulp above resolvable.
+        assert_eq!(resolution_verdict(8.0, 4.0, 0.5, &r), Ok(StepDefect));
+        assert_eq!(resolution_verdict(8.0, up(4.0), 0.5, &r), Ok(Resolvable));
+        // Without the margin (b = 0) the same predictions are resolvable:
+        // the bar moves the boundary from p = 2 to p = 4.
+        assert_eq!(resolution_verdict(4.0, 4.0, 0.0, &r), Ok(Resolvable));
+        assert_eq!(
+            resolution_verdict(2.0, 0.0, 0.0, &r),
+            Ok(NoiseFloor {
+                beta: 2.0_f64.sqrt() * 2.0_f64.sqrt()
+            })
+        );
+    }
+
+    /// N1: every non-finite or negative input, and a bar not below 1, is
+    /// refused by its own name with its value; the first bad argument is
+    /// the one named.
+    #[test]
+    fn n1_resolution_verdict_refuses_each_bad_input_by_name() {
+        let same = |a: f64, b: f64| a.to_bits() == b.to_bits();
+        let good = res(1.0, 1.0);
+        for bad in [
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            -1.0,
+            -f64::MIN_POSITIVE,
+        ] {
+            match resolution_verdict(bad, 1.0, 0.0, &good) {
+                Err(ResolutionInputError::BaseDecrease { value }) if same(value, bad) => {}
+                other => panic!("p_base = {bad}: {other:?}"),
+            }
+            match resolution_verdict(1.0, bad, 0.0, &good) {
+                Err(ResolutionInputError::NextDecrease { value }) if same(value, bad) => {}
+                other => panic!("p_next = {bad}: {other:?}"),
+            }
+            match resolution_verdict(1.0, 1.0, bad, &good) {
+                Err(ResolutionInputError::MinRelativeDecrease { value }) if same(value, bad) => {}
+                other => panic!("bar = {bad}: {other:?}"),
+            }
+            match resolution_verdict(1.0, 1.0, 0.0, &res(bad, 1.0)) {
+                Err(ResolutionInputError::Epsilon { value }) if same(value, bad) => {}
+                other => panic!("epsilon = {bad}: {other:?}"),
+            }
+            match resolution_verdict(1.0, 1.0, 0.0, &res(1.0, bad)) {
+                Err(ResolutionInputError::NoiseNorm { value }) if same(value, bad) => {}
+                other => panic!("s_e = {bad}: {other:?}"),
+            }
+        }
+        for bar in [1.0, 1.5] {
+            assert_eq!(
+                resolution_verdict(1.0, 1.0, bar, &good),
+                Err(ResolutionInputError::MinRelativeDecrease { value: bar })
+            );
+        }
+        // The first bad argument is the one named.
+        assert!(matches!(
+            resolution_verdict(-1.0, f64::NAN, 2.0, &res(f64::NAN, -1.0)),
+            Err(ResolutionInputError::BaseDecrease { value }) if value == -1.0
+        ));
+        // Zeros are inputs, not defects.
+        assert!(resolution_verdict(0.0, 0.0, 0.0, &res(0.0, 0.0)).is_ok());
+        // The refusal names its input when displayed.
+        let shown = ResolutionInputError::Epsilon { value: -1.0 }.to_string();
+        assert!(shown.contains("epsilon") && shown.contains("-1"), "{shown}");
+    }
 }
