@@ -832,7 +832,7 @@ const CONDITION_NUMBER_MAX_ITER: usize = 500;
 /// - `mat_solve` reports \\(A^\top A\\) as scaled-relative singular.
 /// - The inverse-power iterate norm underflows to denormal.
 /// - The inverse-power iteration fails to converge within
-///   [`CONDITION_NUMBER_MAX_ITER`] sweeps (rare; fires `debug_assert!`
+///   500 sweeps (rare; fires `debug_assert!`
 ///   in debug builds so the developer can investigate the pathological
 ///   spectrum).
 #[allow(clippy::needless_range_loop)]

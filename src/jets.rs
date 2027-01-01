@@ -34,7 +34,7 @@ pub struct Jet1<const N: usize> {
 
 /// Second-order jet: value + gradient + hessian.
 ///
-/// `H` must equal [`hess_size(N)`] = \\( N (N+1) / 2 \\).
+/// `H` must equal [`hess_size(N)`](hess_size) = \\( N (N+1) / 2 \\).
 /// Use `Jet2::<N, { hess_size(N) }>::variable(...)` for correctly-sized instances.
 ///
 /// For \\( N = 6, H = 21 \\): 224 bytes (1 + 6 + 21 `f64`s).
@@ -117,8 +117,8 @@ pub const fn tens_size(n: usize) -> usize {
 
 /// Third-order jet: value + gradient + hessian + third-order tensor.
 ///
-/// `H` must equal [`hess_size(N)`] = \\( N (N+1) / 2 \\).
-/// `T` must equal [`tens_size(N)`] = \\( N (N+1)(N+2) / 6 \\).
+/// `H` must equal [`hess_size(N)`](hess_size) = \\( N (N+1) / 2 \\).
+/// `T` must equal [`tens_size(N)`](tens_size) = \\( N (N+1)(N+2) / 6 \\).
 ///
 /// For \\( N = 6, H = 21, T = 56 \\): 672 bytes (1 + 6 + 21 + 56 `f64`s).
 #[derive(Clone, Copy)]
