@@ -8,7 +8,9 @@
 //! closure to [`lm::solve_nlls`]) to provide residuals and Jacobians;
 //! the solver handles damping, step acceptance, convergence, and
 //! covariance extraction. See the [`lm`] module documentation for the
-//! algorithm and the full API.
+//! algorithm and the full API. The [`resolution`] module measures a cost's
+//! numerical resolution along a step, for a solver that must stop at its
+//! cost's noise floor by name.
 //!
 //! # Example
 //!
@@ -42,3 +44,4 @@
 //! ```
 
 pub mod lm;
+pub mod resolution;
